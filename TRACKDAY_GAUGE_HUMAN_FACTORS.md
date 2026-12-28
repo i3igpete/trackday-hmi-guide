@@ -2,7 +2,7 @@
 
 This document turns the available human-factors evidence into design guidance
 for an evidence-backed `1280 × 480` all-in-one Trackday telemetry layout
-(informed by SupraLink's signal catalog and 12 aftermarket + 7 OEM reference
+(informed by SupraLink's signal catalog and 13 aftermarket + 7 OEM reference
 reviews). It accompanies the [interactive Trackday mockup](previews/trackday-gauges.html)
 (live preview: https://i3igpete.github.io/trackday-hmi-guide/previews/trackday-gauges.html).
 The mockups are design studies, not production artwork, a safety certification,
@@ -91,6 +91,24 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
 
     ![Principle 12 — Bad vs Good luminance balance](previews/principles/p12-luminance-balance.svg)
 
+13. **Design Principle 13 — Throttle dynamic numeric update rates (bars faster, readable digits ≤1 Hz).**
+    - **Source reasoning:** FAA HF-STD-001B **§5.6.5.1.1–5.6.5.1.3** (p. 290): update gross/rate-of-change graphical indicators at **2–5 Hz**, keep changing values displayed long enough to read reliably, and **do not update alphanumeric digits faster than 1 Hz** (once per second).
+    - **iDrive implementation:** Even when DME/CDS streams at 20–24 Hz, keep **hero numeric readouts** readable by throttling display text to **`≤1 Hz`** (or calm hysteretic updates / peak-hold). Let bars, arcs, and the G-dot animate more smoothly (`5–10+ Hz` / interpolated) without ever interpolating raw warning checks, peaks, or logs.
+
+14. **Design Principle 14 — Enforce scale, axis, and decay integrity across compared gauges.**
+    - **Source reasoning:** FAA HF-STD-001B **§5.6.3.3.1.9** (*identical comparison scales*, p. 280), **§5.6.3.3.1.11** (*linear scales*, p. 280), **§5.6.3.3.1.15–17** (*numbered major ticks, ≤12 major divisions / ≤10 subdivisions, zero origin*, p. 281), **§5.6.3.3.1.5** (*explicit axis break when omitting zero*, p. 280), **§5.6.2.7.2 / 5.6.2.7.5 / 5.6.2.7.7** (*no leading zeros, task-needed significant digits, upright numbers*, p. 262), and **§5.6.3.4.3.4** (*remove old data points after a fixed period*, p. 288).
+    - **iDrive implementation:** Share identical **`100–300°F`** / **`5°F`-slice** scales and `50°F` major ticks across Oil, Coolant, and Trans Temp (explicitly documenting the truncated `100°F` track-range origin as an intentional automotive exception per `§5.6.3.3.1.5`). Keep all numbers upright and suppress leading zeros. Expire old G-meter points automatically (`0.5–12 s` decaying **Area slice** / trail) rather than locking in permanent curb-bump rings.
+
+15. **Design Principle 15 — Design achromatically first; protect color perception, orange separation, and non-blinking text.**
+    - **Source reasoning:** FAA HF-STD-001B **§5.6.6.2.1.8** (*maximize achromatic layout before adding color*, p. 293), **§5.6.6.2.1.9–10** (*code small areas achromatically*, p. 293), **§5.6.6.2.2.12** (*orange must be readily differentiated from red, yellow, and white*, p. 294), **§5.6.6.2.2.14–15** (*no pure saturated blue thin lines/text on dark backgrounds; avoid pure red+blue adjacency*, p. 294), **§5.6.6.2.3.1–2** (*peripheral vision discriminates red/green poorly*, pp. 294–295), **§5.6.6.2.9.4–5** (*lock status colors against user theming*, p. 298), and **§5.6.6.11.1–3 / 5.6.6.11.6** (*never blink readable text; if used, blink only a small adjacent indicator at 2–5 Hz, ≥50% ON*, pp. 302–303).
+    - **iDrive implementation:** Keep G-meter rings/labels neutral white/gray so the plot reads cleanly in grayscale first; never allow decorative red/amber user skins to override status colors; use cyan-shifted blue (`#37cafa`) rather than pure `#0000ff`; validate any orange needle (`#ff7a29`) explicitly against amber `Warn` (`#ffbd4a`) and red `Crit` (`#ff5969`); never flash hero numbers during an alert.
+
+16. **Design Principle 16 — Show non-normal states by exception with disciplined typography (`≤2 fonts`, calm density).**
+    - **Source reasoning:** FAA HF-STD-001B **§5.6.14.2.6.2** (*indicate normal modes by the **absence** of non-normal indicators*, p. 361), **§5.6.1.1.2–3** (*minimal density; ≤60% text-display fill*, p. 246), **§5.6.2.5.7.3 / 5.6.2.5.7.6** (*≤2 font families; sans-serif for small/low-res displays*, p. 260), **§5.6.2.6.3.2** (*≤3 bold levels*, p. 262), **§5.6.2.5.4.1–8 / 5.6.2.5.4.13** (*unambiguous, consistent abbreviations*, pp. 257–258), and **§5.6.6.2.10.1** (*prefer coding an adjacent badge/box rather than body text alone*, p. 299).
+    - **iDrive implementation:** Keep healthy cards **badge-free** and omit persistent config headers (`TRACKDAY ALL-IN-ONE` / `Gauges: …`) from the real in-car screen — surface **`WARN` / `CRIT` / `STALE` / `NO DATA` / `NO SOURCE`** only when abnormal. Use one clean sans-serif family across all cards. Note the aviation nuance of `§5.6.6.2.10.1`: in bright cabin sun, pairing high-contrast digits with an adjacent colored bar **and** card badge covers both glance speed and color-deficiency safety.
+
+*(Cross-attributions of **FAA HF-STD-001B §5.6** to Principles 1–12: **P1** `§5.6.3.3.7.2` bars over pie/radial for magnitude, `§5.6.3.3.1.12` 7-to-5 o'clock dial rule; **P2** `§5.6.2.5.6.5–6` ANSI visual-angle sizing, `§5.6.2.11.4.11` attached units; **P3** `§5.6.1.3.17`, `§5.6.2.8.2`, `§5.6.3.3.6.2`; **P4** `§5.6.1.1.6`, `§5.6.3.3.1.18–20`; **P5** `§5.6.3.3.6.3`, `§5.6.3.3.6.5` centered zero on deviation bars, `§5.6.3.3.1.9`; **P6** `§5.6.6.2.1.5`, `§5.6.3.3.1.3`; **P7** `§5.6.6.1.4` functional color only, `§5.6.6.2.4.3` reserved meanings, `§5.6.6.2.7.3` ≤4 colors/screen; **P8** `§5.6.1.4.1–2`, `§5.6.3.1.2`; **P9** `§5.6.1.1.1–3`, `§5.6.1.3.3`, `§5.6.2.1.1`; **P10** `§5.6.1.1.8`, `§5.6.3.2.2.18` frozen indicator, `§5.6.3.3.3.6` projected/estimated coding; **P11–12** `§5.6.2.2.1` Exhibit 5.6.2.2.1 `>7:1` bright / `3:1–5:1` dark contrast, `§5.6.6.2.5.2` avoided color pairs, `§5.6.6.2.6.3` `≥100 ΔE Yu'v'`, `§5.6.6.3.2–3` ≤3 brightness levels at `2:1` steps.)*
+
 ### Character-height reference (MIL-STD-1472H §§5.17.18.2, 5.17.18.6)
 
 For the Supra's commonly described 8.8″ `1280 × 480` panel (~155.3 PPI, pixel
@@ -104,7 +122,11 @@ height**, not CSS `font-size`.
 | 800 mm | 2.32 mm · 15 px | 3.60 mm · 23 px |
 
 *(2020 base model 6.5″ `800 × 480` unit is ~143.5 PPI: 12/18 px at 700 mm,
-14/21 px at 800 mm. Confirm installed unit before applying the 8.8″ figure.)*
+14/21 px at 800 mm. Confirm installed unit before applying the 8.8″ figure.
+Compare **FAA HF-STD-001B §§5.6.2.5.6.5–5.6.2.5.6.6** [ANSI 1988], which is
+stricter: **16 arcmin minimum / 20–22 arcmin preferred** — **~20 px min @
+700 mm / ~23 px min @ 800 mm**, and **~28–31 px preferred @ 800 mm** actual
+cap height on the 8.8″ panel.)*
 
 ### Parked-car optical validation checklist (SAE J1757-1)
 
@@ -156,29 +178,7 @@ research—applied here as layout logic to be validated on-car.
 measurement methods and terminology for automotive displays (**methods, not
 mandatory pass/fail thresholds**; excludes polarized sunglasses).
 
-## Concept-deck changes
-
-The mockups retain the existing five pages and their data roles, add an
-all-in-one **Trackday** concept page, and standardize terminology across all
-pages on **Warn** (amber) and **Critical** (red) rather than mixing
-“caution” / “hot”:
-
-| Page | Concept direction |
-| --- | --- |
-| Overview | Keep the boost semicircle; make RPM and the shift range prominent; replace skinny pedal indicators with labeled horizontal bars; give oil pressure and key temperatures clear number-plus-range cards with `Warn`/`Crit` markers; retain a compact four-wheel summary. |
-| Oil & Cooling | Separate oil and cooling into clear groups. Enlarge pressure and temperature values, use color-banded bars, and make `Warn`/`Critical` limits and the RPM/temp-modeled oil pressure floor explicit. Fix radiator outlet critical limit to `220°F` (`RADIATOR_HOT_C`). |
-| Intake & Fuel | Use a consistent two-by-two grid for the primary air/fuel values. Pair each number with a sparse scale; show rail target distinctly from actual pressure. |
-| Ignition | Arrange six cylinders as aligned comparison cards around a shared zero. Generate the angle set, median, and deviations together, use `°CA` rather than `° KW`, and preserve the note that reported crank angles are not knock-retard measurements. |
-| G Meter | For track coaching, use one lateral/longitudinal vector plot with exact signed components, a derived combined magnitude, and a selectable tracer persistence control. Color stays **blue** up to `0.90 g` (underdriving), blends `0.90–1.00 g`, and turns **green** at `≥1.00 g` as a non-alert reference. |
-| Trackday *(new)* | All-in-one 1280 × 480 layout pairing the variable-persistence G-meter on the left (`LAT`/`LONG`/`TOTAL` footer strip, no duplicate bars) with a 2×2 critical vitals grid on the right: **Oil Temp** (`DME 4402`), **Coolant Temp** (`DME 4300`), **Trans Temp** (`DME 4650`), and a switchable 4th tile for **Oil Pressure** (`DME 4436`, active) vs **Diff Temp** (`NO SOURCE`, since no differential temperature channel is in [`SIGNAL_SOURCE_CATALOG.md`](SIGNAL_SOURCE_CATALOG.md)). |
-
-The deck includes **Warmup (cold)**, **On-track operating**, **Warn / Critical
-examples**, **Stale sample**, and **No data** states. They are illustrative
-states, not claims about live telemetry or validated final thresholds. On the
-G Meter, the Warn / Critical selector instead shows a **high-load example**
-(`≥1.0 g` green ref); it does not label G-load as a warning condition.
-
-### Color semantics and trackday thresholds (`Warn` / `Critical`)
+## Color semantics and trackday thresholds (`Warn` / `Critical`)
 
 Use the same color meaning across every page so a glance transfers directly:
 
@@ -204,160 +204,21 @@ Use the same color meaning across every page so a glance transfers directly:
 
 External track/engineering limits blend oil-formulator guidance, motorsport
 technical articles, and BMW DME/ISTA descriptions rather than an official
-Toyota GR Supra track manual. Treat them as configurable starting defaults.
+Toyota GR Supra track manual. Treat them as configurable starting defaults
+(machine-readable copy in [`tokens.json`](tokens.json)).
 
 ### G-meter direction and performance reference
 
-The concept uses the circle as the single directional plot: lateral load maps
-left/right, longitudinal load maps vertically, and distance from the centre
-shows combined magnitude. The separate horizontal component bars were removed
-because they repeat that plot and turn fore/aft acceleration into an unnatural
-left-to-right encoding. Exact signed lateral and longitudinal numbers remain
-beside the plot (or in a compact bottom strip on the Trackday page); the
-combined number is the exact magnitude represented by the point's radius.
-
-The ball and its illustrative trail stay **blue** through **`0.90 g`**
-(underdriving reference), blend smoothly from blue to green across
-**`0.90–1.00 g`**, and remain **green** at **`1.00 g` and above**. Green is
-not an alert, and the mockup has no G-load warn or critical zone. One g is
-only a visual reference—not a universal traction limit, target, or indication
-that the vehicle has grip available. Actual tire force capability varies with
-tire, road surface, temperature, loading, direction, and vehicle state. A
-higher measured G value alone does not prove that approaching or exceeding it
-is safe or beneficial. The demo trail and persistence presets (`Short 0.5 s`,
-`Medium 2 s`, `Long 5 s`, `Max 12 s`) are synthetic; do not present them as
-recorded history unless the implementation backs them with a valid time series.
-
-The vertical axis is labeled as a signed longitudinal axis rather than
-asserting which sign means braking or acceleration; verify the source and sign
-convention before adding those labels. The plot's outer 2 g ring is just its
-display scale, not a vehicle limit.
-
-## Trackday mockup behavior and signal-semantics review
-
-Reviewed the interactive deck at its 1280 × 480 viewBox and exercised all five
-pages with each sample-state selector option on 2026-12-26. This is a code and
-mockup review only; it does not validate the displayed values against a car.
-
-### Mockup consistency review and status
-
-- **G vector and combined G disagreed in the reviewed version.** The updated
-  concept derives the combined value from the same paired components displayed
-  in the vector (0.90 g normal, 1.78 g in the illustrative high-load case) and
-  shows `--` for all dependent values when the vector is unavailable. It has
-  removed the peak caption and fixed oil-in-corners text from this coaching
-  concept rather than implying those values update with the vector.
-- **The ignition caution example changes only one side of a comparison.** It
-  changes cylinder 1's deviation from −0.5° to +5.2° while leaving its reported
-  angle at 10.2° and the other five angles unchanged. Those angles have a
-  median of 10.7°, so cylinder 1 remains −0.5° from the median; the shown
-  +5.2° cannot result from the displayed values. Generate the raw angle set,
-  median, and deviations together for each sample state. For example, changing
-  cylinder 1 to 15.9° while the other five remain unchanged gives a median of
-  10.9° and a +5.0° deviation (or choose a coherent set for the intended
-  threshold).
-- **The G Meter was only partly state-driven in the reviewed version.** The
-  updated concept uses one paired sample for both signed components, the
-  plotted vector, and its derived combined magnitude; it suppresses all three
-  numeric values as well as the dot when the vector is missing.
-- **Longitudinal sign interpretation remains unverified.** The updated plot
-  shows a signed vertical axis and does not label either sign as braking or
-  acceleration. Verify both axes' sign conventions against known maneuvers and
-  the target vehicle's source data before presenting the directional labels as
-  vehicle behavior.
-- **Stale and unavailable ignition states need more precise wording.** In the
-  stale example the top badge identifies cylinder 1 as last-good, but its
-  deviation still renders in the normal blue style. In the no-data example the
-  reported angle remains visible while its deviation becomes `--`; the badge
-  says `NO DATA · CYL 1`, which can imply the angle itself is missing. Use a
-  local stale treatment and distinguish “angle unavailable” from “comparison
-  not currently valid” (for example, `AWAITING COMPARISON`). The other pages
-  make their selected stale value less prominent, but a page-level badge is
-  still separated from the actual value; test whether drivers can unambiguously
-  associate them at native size.
-- **The pressure reference is drawn as a fixed minimum.** Both oil pages say
-  “Min 22 PSI,” while the documented warning logic calculates its minimum from
-  RPM and oil temperature. More importantly, the source catalog says DME
-  `4436` is decoded from hPa as PSI without removing atmospheric pressure,
-  whereas the current 22 PSI floor is described as 1.5 bar and appears to be
-  gauge pressure. Until this absolute-versus-gauge mismatch is resolved, do not
-  present 22 PSI as a validated actionable limit. If the intent is a dynamic
-  minimum, pair the sample with fresh RPM and oil temperature, show the actual
-  applicable minimum, and make its provenance clear.
-- **“Caution example” includes critical-looking values.** The selector labels
-  the state Caution, but it raises oil pressure to 17 PSI against the 22 PSI
-  marker, oil temperature to 260°F against 257°F, and coolant to 240°F against
-  239°F; these are all rendered red. Rename the state to “Warning examples,”
-  or use values and colors that truly represent a caution band and include a
-  separate critical example. Treat limits as illustrative until supported by
-  vehicle-specific evidence.
-
-### Ignition: signed deviation is not a knock-retard measurement
-
-The deck correctly says the reported angles are not knock-retard measurements,
-but the number sign and unit need to reinforce that distinction. In the local
-decoder, the six cylinder angle DIDs are signed words scaled by 0.1, while the
-output, actual, and target angle DIDs are signed bytes scaled by 0.75. The
-diagnostic catalog describes these as degrees of crank angle (`° KW`, German
-*Kurbelwinkel*); that label is not intuitive English and can be mistaken for
-kilowatts. Prefer `° crank` or `°CA`, with a one-time explanation if needed.
-Keep these source families distinct and document each label's meaning rather
-than implying one universal “ignition timing” channel.
-
-For the cylinder comparison, a negative deviation means that cylinder's
-reported angle is below the six-cylinder median; a positive deviation means it
-is above. Neither sign by itself establishes knock, harmful retard, or a
-driver action. SupraLink's existing comparison warning uses the **absolute**
-deviation from the median (3° caution, 6° critical), while drive history stores
-the most negative qualifying deviation as a retard-like outlier. Preserve that
-distinction in labels and logic. Do not color every negative number as bad or
-call the relative cylinder deviation a knock correction. The sample should
-show the median/reference clearly and only claim a warning under the
-implemented qualification rules; its current positive +5.2° caution case is
-also a reminder that the current color rule is magnitude-based.
-
-### G Meter: keep the vector legible and avoid implying a grip limit
-
-The reviewed version used a two-axis circle plot, duplicate component bars,
-numeric components, a combined-G number, and a peak caption. The updated
-track-coaching concept keeps one lateral-versus-longitudinal vector plot,
-signed numeric components, and a combined magnitude calculated from the same
-sample. The bars were removed because they repeated the plotted components
-and encoded fore/aft movement along a horizontal axis. Signed bars are a valid
-alternative when their endpoints are clearly labeled; they should replace,
-not duplicate, the vector plot.
-
-Call this a **lateral/longitudinal G plot** or **acceleration vector**, not a
-traction circle. The rings show a display scale only; the concept has no
-measured tire-force envelope, slip, or calibrated friction boundary. The
-blue-to-green progression is an illustrative magnitude reference. Green is
-not a caution state, and 1.0 g is not a tire-grip limit, a safe target, or
-proof that more grip remains. The sample trail is synthetic, not recorded
-vehicle history.
-
-The chosen concept is for track coaching. It omits the old fixed
-oil-in-corners readout because that text was not derived from the vector; if
-engine-health monitoring is also a goal, decide separately whether a
-freshness-qualified, evidence-backed turn oil-pressure minimum belongs on this
-page. A G trace alone is not an engine-safety warning.
-
-### Size and scope of the state examples
-
-The deck's text helper enforces a minimum SVG `font-size` of 16 viewBox units,
-but that is not the same as 16-pixel capital glyph height. Several labels ask
-for 11–15 units and are silently raised to 16; measure actual glyph height at
-native display size and the assumed viewing distance using §6, rather than
-counting the font-size value as proof of legibility. The browser screenshot is
-rendered larger than the head unit in a desktop viewport.
-
-The selector demonstrates a representative state for one primary signal on
-the selected page; it does not simulate full-page signal loss or a consistent
-vehicle snapshot. Values such as pedal position, tires, fan/pump status, rail
-pressure, fuel flow, and turn pressure are fixed synthetic text. That is fine
-for a static composition study, but not evidence that a warning propagates
-through dependent values, that the sample channels share a timestamp, or that
-the states are realistic. Add coherent per-page fixtures before treating the
-deck as a functional telemetry demo.
+The Trackday concept uses a single circular plot (`1.5 g` max scale) with
+neutral white/gray **`0.5` / `1.0` / `1.5`** rings and labels — **color is
+reserved strictly for the live ball, tracers, active cross-bars, and readouts**:
+**blue** through `0.90 g` (underdriving), smooth blend `0.90–1.00 g`, and
+**green** at `≥1.00 g` (non-alert visual reference, **not** a tire-grip limit,
+safe target, or calibrated traction envelope). Tracer persistence presets
+(`Short 0.5 s`, `Medium 2 s`, `Long 5 s` default, `Extended 10 s`, `Max 12 s`) and the decaying
+**Area slice** variant are synthetic demos; verify longitudinal sign
+convention (`BRK`/`ACC`) on the target vehicle before shipping directional
+labels.
 
 ## Related app screenshots: visual review
 
@@ -365,8 +226,53 @@ These are concrete examples to discuss, not usability-study results. The
 comments below describe visible layout choices; they do not establish
 glance-time, legibility-on-road, safety, or signal validity. The examples were
 checked on 2026-12-26. Screenshots are linked from the projects' public
-repositories rather than copied into SupraLink; check each repository's
+repositories rather than copied into this repository; check each repository's
 license before redistributing its artwork.
+
+### kchan438/supralink — 5-page GR Supra 1280 × 480 suite
+
+![SupraLink Overview](https://raw.githubusercontent.com/kchan438/supralink/main/docs/screenshots/overview.png)
+![SupraLink Oil and Cooling](https://raw.githubusercontent.com/kchan438/supralink/main/docs/screenshots/oil-and-cooling.png)
+![SupraLink Intake and Fuel](https://raw.githubusercontent.com/kchan438/supralink/main/docs/screenshots/intake.png)
+![SupraLink Ignition](https://raw.githubusercontent.com/kchan438/supralink/main/docs/screenshots/ignition.png)
+![SupraLink G Meter](https://raw.githubusercontent.com/kchan438/supralink/main/docs/screenshots/g-meter.png)
+
+Source: [kchan438/supralink](https://github.com/kchan438/supralink) (`docs/screenshots/`).
+Strongest open-source B58/A90 data-source catalog (`DME` + `CDS` + Vehicle
+services), reviewed here strictly on the same HMI/evidence basis as every other
+project:
+
+- **Overview & layout:** **Good:** keeps one primary boost semicircle alongside
+  RPM, oil pressure, key temperatures, and four-wheel pressures with clear
+  grouping and calm dark surfaces. **Bad:** skinny pedal indicators; bottom
+  navigation strip reduces usable height from `480 px`; no unified trackday
+  all-in-one page pairing G-load with the 4 critical vitals.
+- **Oil & Cooling:** **Good:** separates oil and cooling logically with large
+  numbers and documented `value_limits.h` thresholds. **Bad:** static `"Min 22
+  PSI"` text masks an RPM/temp-modeled floor; [`SIGNAL_SOURCE_CATALOG.md`](SIGNAL_SOURCE_CATALOG.md)
+  flags an unverified **absolute-vs-gauge mismatch on `DME 4436`** (do not treat
+  `21.8 PSI / 1.5 bar` as a validated floor until verified on-car); early
+  caution examples mixed amber labels with red/critical values (`260°F` oil,
+  `240°F` coolant, `17 PSI` oil pressure).
+- **Intake & Fuel:** **Good:** consistent 2×2 grid pairing air/fuel metrics on
+  clean sparse scales. **Bad:** actual and target rail pressure should remain
+  visually distinct rather than competing equally; fixed synthetic context
+  values (fan/pump/rail/flow) aren't timestamp-synced across states.
+- **Ignition:** **Good:** aligns all 6 cylinder comparisons around a shared
+  zero (strong emergent alignment, Principle 5) and explicitly warns that
+  reported angles are not knock-retard corrections. **Bad:** uses German `°KW`
+  (*Kurbelwinkel*) instead of `°CA` (mistakable for kilowatts); early caution
+  fixture mutated only cylinder 1's deviation without recomputing the
+  6-cylinder median (`10.7°` → `+5.2°` mismatch); stale/no-data badges need
+  tighter local association (e.g., `AWAITING COMPARISON` vs. `NO DATA`) and must
+  mute the deviation readout alongside the badge.
+- **G Meter:** **Good:** clean dark circular plot keeping signed `LAT`/`LONG`
+  readouts alongside combined magnitude. **Bad:** duplicates the circular plot
+  with redundant horizontal component bars (turning fore/aft load sideways);
+  early caution text carried unrelated static oil-in-corners text; longitudinal
+  axis sign convention remains unverified on-car; minimum SVG `font-size` in
+  desktop mockups does not guarantee **MIL-STD-1472H** physical cap height at
+  seat distance.
 
 ### Supra Performance HUD — Supra, factory windshield HUD
 
@@ -647,7 +553,7 @@ linked rather than copied). [Project README](https://github.com/pondntw/id6-deck
 
 Reviewed three real A90 GR Supra 8.8″ NBT Evo ID6 photos shared by the user
 from [SupraMKV post #71 (`hsu jason`, 2026-12-25)](https://www.supramkv.com/threads/id6-custom-apps.40658/post-666562)
-(checked 2026-12-26). Images are **not** copied into SupraLink. Note that the
+(checked 2026-12-26). Images are **not** copied into this repository. Note that the
 displayed UI is a Traditional Chinese `GR Supra`–branded 3+6 gauge layout and
 G-meter with selectable themes (`介面樣式`), distinct from stock
 `inotbarnacle/iDriveDeck` repository screenshots.
@@ -847,7 +753,7 @@ manual PDFs are **not** copied into this repository.
     a **decaying area slice** tied to the `Persistence` window (`0.5–12 s`) so
     drivers get C8-style radial feedback without permanent bump saturation.
 
-### Consolidated Good / Bad comparison matrix (Pass 2 — 12 aftermarket + 7 OEM sets)
+### Consolidated Good / Bad comparison matrix (Pass 2 — 13 aftermarket + 7 OEM sets)
 
 Cross-checked against **Liu & Shen (2025)**, **NHTSA DOT HS 812 360**,
 **MIL-STD-1472H**, **Wickens & Carswell (1995)**, and **SAE J1757-1 (2021)**.
@@ -856,6 +762,7 @@ iterating on [`previews/trackday-gauges.html`](previews/trackday-gauges.html).
 
 | Sample set (provenance) | Good (principles met) | Bad (principles violated) |
 | --- | --- | --- |
+| **kchan438/supralink** (5-page A90 suite) | Best `DME`/`CDS` signal catalog; calm dark cards; shared-zero `C1–C6` alignment; honest knock-retard note | Static `Min 22 PSI` & `4436` abs/gauge gap; `°KW` unit; duplicate G bars; skinny pedals; bottom nav steals height |
 | **Supra Performance HUD** (paired receiver sim, HUD) | Dark background `10:1` balance; emergent RPM/PSI symmetry on `[3]` | Tight `RPM`/`HP`/`PSI`/`TQ` crowding; decorative orange mimics alerts |
 | **GR Deck** (1280×480 preview) | Functional grouping; aligned `C1–C6` pistons (emergent feature) | High IAC & schematic clutter; dark-red RPM collapses in sun; red cue conflict |
 | **FuelDeck** (real garage photo) | High task proximity (`E85`/`91`); bold digits resist glare | Medium-blue card drops `CR`; `Target` detached; forecast styled like live |
@@ -925,6 +832,20 @@ iterating on [`previews/trackday-gauges.html`](previews/trackday-gauges.html).
   and 5.17.18.6 (character and embedded-symbol visual angle).
   [Supplied standard](https://everyspec.com/MIL-STD/MIL-STD-1400-1499/MIL-STD-1472H_57041/).
   Use the standard edition as the authority; no compliance assessment is made here.
+- Federal Aviation Administration (FAA). *HF-STD-001B, Human Factors Design
+  Standard*, **§5.6 Computer-Human Interface** (document pp. 246–401 / PDF
+  pp. 260–415). Especially **§5.6.1** (screen design, simplicity, density,
+  consistency), **§5.6.2** (Exhibit 5.6.2.2.1 luminance contrast, abbreviations,
+  ANSI 16/20–22 arcmin sizing, sans-serif `≤2` fonts, numeric formatting),
+  **§5.6.3** (axis/scale integrity, `≤12` major divisions, `7→5` o'clock dials,
+  deviation zero-centering, removing old points), **§5.6.5** (`2–5 Hz` gross
+  indicators vs. **`≤1 Hz` readable digits**), **§5.6.6** (functional/redundant
+  coding, achromatic-first design, orange separation, peripheral color limits,
+  locked status colors, Exhibit 5.6.6.2.5.2 avoided pairs, `≥100 ΔE Yu'v'`,
+  `≤3` brightness levels, never blink readable text), and **§5.6.14.2.6.2**
+  (normal modes indicated by absence of non-normal indicators). Public-domain
+  U.S. government standard; applied here as automotive HMI design guidance, not
+  aviation certification.
 - Wickens, C. D. and Carswell, C. M. (1995). “The Proximity Compatibility
   Principle: Its Psychological Foundation and Relevance to Display Design.”
   *Human Factors*, 37(3), 473–494. Key mechanisms: IAC/working memory
