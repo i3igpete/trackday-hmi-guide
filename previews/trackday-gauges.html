@@ -17,6 +17,7 @@ select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 label{color:var(--muted);display:flex;align-items:center;gap:7px;font-size:14px}
 .stage{width:100%;overflow:hidden;background:#03090d;border:1px solid #3d515b;border-radius:9px;box-shadow:0 12px 38px #0007}
 svg{display:block;width:100%;height:auto;aspect-ratio:1280/480}
+svg text{font-variant-numeric:tabular-nums}
 .caption{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;background:#131f26;border:1px solid #2e444f;border-radius:8px;font-size:13px;color:var(--muted)}
 .swatch{display:inline-flex;align-items:center;gap:6px;color:var(--text)}
@@ -55,6 +56,12 @@ svg{display:block;width:100%;height:auto;aspect-ratio:1280/480}
       <select id="slabels">
         <option value="off" selected>Endpoints only</option>
         <option value="major">Major ticks (≥16 px)</option>
+      </select>
+    </label>
+    <label for="vcolor">Value color
+      <select id="vcolor">
+        <option value="semantic" selected>State-colored</option>
+        <option value="white">White + bold border</option>
       </select>
     </label>
     <label for="glayout">G layout
@@ -101,7 +108,7 @@ const C={
   ringMinor:"#5a7684",ringMajor:"#9db4be",crosshair:"#62818f",tickMinor:"#62818f",needle:"#ff7a29"
 };
 
-let state="normal",gstyle="solid",slabels="off",glayout="rings",tracer="ribbon",persistence="long";
+let state="normal",gstyle="solid",slabels="off",vcolor="semantic",glayout="rings",tracer="ribbon",persistence="long";
 
 // Shared thresholds (°F, PSI) — synced with tokens.json (inclusive >= warn / >= crit)
 const COLD_F=176;           // 80 °C (HPA cold moisture/fuel floor)
@@ -242,8 +249,8 @@ function readout(x,y,valText,unit,size,color,missingTag=false){
   return `<text x="${x}" y="${y}" fill="${color}" font-size="${Math.max(size,16)}" font-weight="700">${esc(valText)}${u}</text>`;
 }
 
-function card(x,y,w,h,title,body,stroke=C.border,badgeText=null,badgeCol=C.muted){
-  let out=r(x,y,w,h,C.panel,stroke)+t(x+16,y+25,title.toUpperCase(),17,C.muted,700);
+function card(x,y,w,h,title,body,stroke=C.border,badgeText=null,badgeCol=C.muted,strokeWidth=1.8){
+  let out=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${C.panel}" stroke="${stroke}" stroke-width="${strokeWidth}"/>`+t(x+16,y+25,title.toUpperCase(),17,C.muted,700);
   if(badgeText){
     const bw=Math.max(66,badgeText.length*9.8+18);
     out+=r(x+w-bw-12,y+8,bw,25,C.badgeBg,badgeCol,6)+t(x+w-bw/2-12,y+26,badgeText,16,badgeCol,700,"middle");
@@ -339,7 +346,7 @@ function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingS
 }
 
 // Variants C (arc-fill), D (arc-ptr chevron), E (arc-needle): wide 140° motorsport sweep (160° -> 20°)
-function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="fill",mutedState=false,missingState=false,majorStep=50,minorStep=25,labelValues=[]){
+function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="fill",mutedState=false,missingState=false,majorStep=50,minorStep=25,labelValues=[],valCol=null){
   const startDeg=160,sweepDeg=140;
   const pt=(v,rad)=>{
     const f=clamp((v-low)/(high-low),0,1);
@@ -422,11 +429,11 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
     out+=`<circle cx="${cx}" cy="${cy}" r="4.2" fill="#182730" stroke="${C.bg}" stroke-width="1"/>`;
     // Digital readout sits centered inside the wide arc with panel halo so needle remains legible behind it
     const uSpan=unit?`<tspan dx="6" fill="${C.muted}" font-size="19" font-weight="600">${esc(unit)}</tspan>`:"";
-    out+=`<text x="${cx}" y="${cy-34}" fill="${mutedState?C.muted:col}" font-size="40" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="${C.panel}" stroke-width="8" stroke-linejoin="round">${esc(valText)}${uSpan}</text>`;
+    out+=`<text x="${cx}" y="${cy-34}" fill="${mutedState?C.muted:(valCol||col)}" font-size="40" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="${C.panel}" stroke-width="8" stroke-linejoin="round">${esc(valText)}${uSpan}</text>`;
     return out;
   }
   // Variants C & D: larger centered hero digits inside unobstructed wide 140° arc
-  out+=t(cx,cy-48,valText,48,mutedState?C.muted:col,700,"middle");
+  out+=t(cx,cy-48,valText,48,mutedState?C.muted:(valCol||col),700,"middle");
   if(unit)out+=t(cx,cy-24,unit,19,C.muted,600,"middle");
   return out;
 }
@@ -435,23 +442,26 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
 function vitalCard(x,y,w,h,title,valText,unit,val,low,high,zones,marks,caption,col,opts={}){
   const {stale=false,missing=false,majorStep=40,minorStep=20,labelValues=[],barLabels=null,segStep=0}=opts;
   const badge=statusBadgeFor(col,stale,missing);
-  const stroke=badge?(badge.color===C.muted?C.border:badge.color):C.border;
+  const isAlert=badge&&badge.color!==C.muted;
+  const stroke=isAlert?badge.color:C.border;
+  const strokeW=(vcolor==="white"&&isAlert)?4:1.8;
+  const numCol=(missing||stale)?C.muted:(vcolor==="white"?C.text:col);
   const isArc=(gstyle==="arc-fill"||gstyle==="arc-ptr"||gstyle==="arc-needle");
   if(isArc){
     const cx=x+w/2;
     const mode=gstyle==="arc-needle"?"needle":gstyle==="arc-ptr"?"ptr":"fill";
     const rad=mode==="needle"?108:122;
     const cy=mode==="needle"?y+180:y+204;
-    const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,stale,missing,majorStep,minorStep,barLabels||labelValues)+
+    const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,stale,missing,majorStep,minorStep,barLabels||labelValues,numCol)+
       (caption?t(cx,y+h-14,caption,16,C.muted,500,"middle"):"");
-    return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color);
+    return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color,strokeW);
   }
   const barInner=gstyle==="segmented"
     ?segmentedBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,barLabels||labelValues,segStep)
     :zoneBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,minorStep,barLabels||labelValues);
-  const body=readout(x+20,y+98,missing?"--":valText,unit,50,missing||stale?C.muted:col,missing)+barInner+
+  const body=readout(x+20,y+98,missing?"--":valText,unit,50,numCol,missing)+barInner+
     (caption?t(x+20,y+h-16,caption,16,C.muted,500):"");
-  return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color);
+  return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color,strokeW);
 }
 
 // Dual-axis segmented bar cross (Ferrari-style alternative G layout)
@@ -661,7 +671,7 @@ function trackdayPage(snap){
   s+=ln(34,394,466,394,C.border,1);
   s+=t(38,420,"LAT",16,C.muted,600)+t(38,448,gMiss?"--":fmtG(snap.g.lat)+"g",21,gMiss||gStale?C.muted:C.text,700);
   s+=t(250,420,"LONG",16,C.muted,600,"middle")+t(250,448,gMiss?"--":fmtG(snap.g.lon)+"g",21,gMiss||gStale?C.muted:C.text,700,"middle");
-  s+=t(462,420,"TOTAL",16,C.muted,600,"end")+t(462,448,gMiss?"--":fmtG(mag)+"g",23,magCol,700,"end");
+  s+=t(462,420,"TOTAL",16,C.muted,600,"end")+t(462,448,gMiss?"--":fmtG(mag)+"g",23,(gMiss||gStale)?C.muted:(vcolor==="white"?C.text:magCol),700,"end");
 
   // Right: 2×2 critical vitals grid (x=500..1264, y=16..464, each 374 × 216)
   const c1=500,c2=890,r1=16,r2=248,cw=374,ch=216;
@@ -705,8 +715,9 @@ function render(){
   const glNames={rings:"CLEAN RINGS",cardinal:"CARDINAL PEAKS",cross:"BAR CROSS"};
   const tNames={line:"LINE",dots:"DOTS",ribbon:"RIBBON",slice:"AREA SLICE"};
   const lblName={off:"ENDPOINTS",major:"MAJOR ≥16 PX"}[slabels]||"ENDPOINTS";
+  const vcName=vcolor==="white"?"WHITE + BORDER":"STATE-COLORED";
   const gDesc=glayout==="cross"?`${glNames[glayout]} · AXIS PEAKS`:`${glNames[glayout]} · ${tNames[tracer]} (${persistence.toUpperCase()})`;
-  document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Labels: ${lblName} · G: ${gDesc}`;
+  document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Values: ${vcName} · Labels: ${lblName} · G: ${gDesc}`;
   const notes={
     warmup:"Warmup (<176°F blue) · G underdriving (blue)",
     normal:"Operating (green) · G ≤0.9 g blue, ≥1.0 g green ref",
@@ -720,11 +731,12 @@ function render(){
   document.querySelector("#persistence-wrap").classList.toggle("disabled",isCross);
 }
 
-["state","gstyle","slabels","glayout","tracer","persistence"].forEach(id=>{
+["state","gstyle","slabels","vcolor","glayout","tracer","persistence"].forEach(id=>{
   document.querySelector("#"+id).addEventListener("change",e=>{
     if(id==="state")state=e.target.value;
     else if(id==="gstyle")gstyle=e.target.value;
     else if(id==="slabels")slabels=e.target.value;
+    else if(id==="vcolor")vcolor=e.target.value;
     else if(id==="glayout")glayout=e.target.value;
     else if(id==="tracer")tracer=e.target.value;
     else if(id==="persistence")persistence=e.target.value;

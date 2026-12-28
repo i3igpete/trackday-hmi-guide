@@ -31,7 +31,8 @@ Do **not** reverse these unless the user explicitly asks:
 3. **Color semantics:**
    - Blue (`#37cafa`) = cold / warmup phase (and `<0.90 g` underdriving reference on the G-meter).
    - Green (`#4ec496`) = on-track operating range (and `≥1.00 g` reference on the G-meter).
-   - Amber (`#ffbd4a`) = `Warn`; Red (`#ff808c`) = `Critical`.
+   - Amber (`#ffbd4a`) = `Warn`; Red (`#ff808c`) = `Critical` (compact Critical foreground/border/badge may step brighter than the `10:1` display-to-surround balance target for attention — keep full panel background dark at night and never blink readable text).
+   - Use one sans-serif family with **tabular numerals** (`tabular-nums` / fixed-width digit slots) on live numeric readouts so decimals and units never jitter horizontally (avoid full monospace prose on titles/labels).
    - Neutral gray (`#b4c5cc`) = `STALE` / `NO DATA` (never amber for stale data).
    - G-meter rings and ring labels remain neutral achromatic gray/white; color belongs on the live ball, tracers, active bar-cross segments, and readouts.
 4. **Gauge & scale invariants (`previews/trackday-gauges.html`):**
