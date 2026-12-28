@@ -58,12 +58,6 @@ svg text{font-variant-numeric:tabular-nums}
         <option value="major">Major ticks (≥16 px)</option>
       </select>
     </label>
-    <label for="vcolor">Value color
-      <select id="vcolor">
-        <option value="semantic" selected>State-colored</option>
-        <option value="white">White + bold border</option>
-      </select>
-    </label>
     <label for="glayout">G layout
       <select id="glayout">
         <option value="rings" selected>Clean rings</option>
@@ -108,7 +102,7 @@ const C={
   ringMinor:"#5a7684",ringMajor:"#9db4be",crosshair:"#62818f",tickMinor:"#62818f",needle:"#ff7a29"
 };
 
-let state="normal",gstyle="solid",slabels="off",vcolor="semantic",glayout="rings",tracer="ribbon",persistence="long";
+let state="normal",gstyle="solid",slabels="off",glayout="rings",tracer="ribbon",persistence="long";
 
 // Shared thresholds (°F, PSI) — synced with tokens.json (inclusive >= warn / >= crit)
 const COLD_F=176;           // 80 °C (HPA cold moisture/fuel floor)
@@ -444,8 +438,9 @@ function vitalCard(x,y,w,h,title,valText,unit,val,low,high,zones,marks,caption,c
   const badge=statusBadgeFor(col,stale,missing);
   const isAlert=badge&&badge.color!==C.muted;
   const stroke=isAlert?badge.color:C.border;
-  const strokeW=(vcolor==="white"&&isAlert)?4:1.8;
-  const numCol=(missing||stale)?C.muted:(vcolor==="white"?C.text:col);
+  // Hero digits stay crisp white (peak glare contrast, lower visual load); bold 4 px colored borders + badges carry Warn/Critical alerts (FAA §5.6.6.2.10.1)
+  const strokeW=isAlert?4:1.8;
+  const numCol=(missing||stale)?C.muted:C.text;
   const isArc=(gstyle==="arc-fill"||gstyle==="arc-ptr"||gstyle==="arc-needle");
   if(isArc){
     const cx=x+w/2;
@@ -671,7 +666,7 @@ function trackdayPage(snap){
   s+=ln(34,394,466,394,C.border,1);
   s+=t(38,420,"LAT",16,C.muted,600)+t(38,448,gMiss?"--":fmtG(snap.g.lat)+"g",21,gMiss||gStale?C.muted:C.text,700);
   s+=t(250,420,"LONG",16,C.muted,600,"middle")+t(250,448,gMiss?"--":fmtG(snap.g.lon)+"g",21,gMiss||gStale?C.muted:C.text,700,"middle");
-  s+=t(462,420,"TOTAL",16,C.muted,600,"end")+t(462,448,gMiss?"--":fmtG(mag)+"g",23,(gMiss||gStale)?C.muted:(vcolor==="white"?C.text:magCol),700,"end");
+  s+=t(462,420,"TOTAL",16,C.muted,600,"end")+t(462,448,gMiss?"--":fmtG(mag)+"g",23,(gMiss||gStale)?C.muted:C.text,700,"end");
 
   // Right: 2×2 critical vitals grid (x=500..1264, y=16..464, each 374 × 216)
   const c1=500,c2=890,r1=16,r2=248,cw=374,ch=216;
@@ -715,9 +710,8 @@ function render(){
   const glNames={rings:"CLEAN RINGS",cardinal:"CARDINAL PEAKS",cross:"BAR CROSS"};
   const tNames={line:"LINE",dots:"DOTS",ribbon:"RIBBON",slice:"AREA SLICE"};
   const lblName={off:"ENDPOINTS",major:"MAJOR ≥16 PX"}[slabels]||"ENDPOINTS";
-  const vcName=vcolor==="white"?"WHITE + BORDER":"STATE-COLORED";
   const gDesc=glayout==="cross"?`${glNames[glayout]} · AXIS PEAKS`:`${glNames[glayout]} · ${tNames[tracer]} (${persistence.toUpperCase()})`;
-  document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Values: ${vcName} · Labels: ${lblName} · G: ${gDesc}`;
+  document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Labels: ${lblName} · G: ${gDesc}`;
   const notes={
     warmup:"Warmup (<176°F blue) · G underdriving (blue)",
     normal:"Operating (green) · G ≤0.9 g blue, ≥1.0 g green ref",
@@ -731,12 +725,11 @@ function render(){
   document.querySelector("#persistence-wrap").classList.toggle("disabled",isCross);
 }
 
-["state","gstyle","slabels","vcolor","glayout","tracer","persistence"].forEach(id=>{
+["state","gstyle","slabels","glayout","tracer","persistence"].forEach(id=>{
   document.querySelector("#"+id).addEventListener("change",e=>{
     if(id==="state")state=e.target.value;
     else if(id==="gstyle")gstyle=e.target.value;
     else if(id==="slabels")slabels=e.target.value;
-    else if(id==="vcolor")vcolor=e.target.value;
     else if(id==="glayout")glayout=e.target.value;
     else if(id==="tracer")tracer=e.target.value;
     else if(id==="persistence")persistence=e.target.value;
