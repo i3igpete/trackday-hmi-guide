@@ -332,14 +332,16 @@ function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=
   return out;
 }
 
-// Variant B: Segmented bar with exact physical step per segment (e.g., 20°F / 10 PSI) & seam-aligned ticks
-function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=40,minorStep=20,labelValues=[],limitInfo=null,segStep=20){
+// Variant B: Segmented bar with dense exact physical step (5°F / 5 PSI) & seam-aligned ticks
+function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=50,minorStep=25,labelValues=[],limitInfo=null,segStep=5){
   if(missingState){
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${C.mutedTrack}" stroke="#273a43" stroke-width="1"/>`;
   }
-  const step=segStep>0?segStep:(minorStep||((high-low)/12));
+  const step=segStep>0?segStep:(minorStep||((high-low)/20));
   const segCount=Math.max(4,Math.round((high-low)/step));
-  const gap=3,sw=(w-(segCount-1)*gap)/segCount;
+  const gap=segCount>=30?1.5:2;
+  const sw=(w-(segCount-1)*gap)/segCount;
+  const rx=segCount>=30?1:1.5;
   const activeCol=mutedState?C.muted:activeBandColor(zones,val);
   const litCount=clamp(Math.round((val-low)/step),0,segCount);
   let out="";
@@ -348,7 +350,7 @@ function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingS
     const segVal=low+(i+0.5)*step;
     const bgZone=zones.find((z,idx)=>idx===zones.length-1||segVal<z.to);
     const lit=i<litCount;
-    out+=`<rect x="${sx.toFixed(1)}" y="${y}" width="${sw.toFixed(1)}" height="${h}" rx="2.5" fill="${lit?activeCol:(bgZone?bgZone.bg:C.track)}" opacity="${lit?1:0.75}"/>`;
+    out+=`<rect x="${sx.toFixed(1)}" y="${y}" width="${sw.toFixed(1)}" height="${h}" rx="${rx}" fill="${lit?activeCol:(bgZone?bgZone.bg:C.track)}" opacity="${lit?1:0.78}"/>`;
   }
   // Major ticks aligned cleanly on segment seams (low + k*majorStep)
   if(majorStep>0){
@@ -397,7 +399,7 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
   };
   let out="";
   const isNeedle=mode==="needle";
-  const sw=mode==="fill"?14:10;
+  const sw=mode==="fill"?14:mode==="ptr"?12:10;
   if(missingState){
     out+=`<path d="${arcPath(low,high,radius)}" fill="none" stroke="${C.mutedTrack}" stroke-width="${sw}" stroke-linecap="butt"/>`;
     out+=t(cx,isNeedle?cy+43:cy-10,"--",36,C.muted,700,"middle");
@@ -408,7 +410,7 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
     const a=Math.max(low,z.from),b=Math.min(high,z.to);
     if(b>a){
       const strokeCol=mode==="fill"?z.bg:z.fg;
-      const op=mode==="fill"?0.95:0.88;
+      const op=mode==="fill"?0.95:mode==="ptr"?0.80:0.90;
       out+=`<path d="${arcPath(a,b,radius)}" fill="none" stroke="${strokeCol}" stroke-width="${sw}" opacity="${op}"/>`;
     }
   }
@@ -441,10 +443,10 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
     const dy=p.f<0.12||p.f>0.88?5:4;
     out+=limitLabelText(p.x,p.y+dy,limitInfo,mutedState,anchor);
   }else if(slabels==="major"&&labelValues.length){
-    const labRad=radius+sw/2+(isNeedle?16:19);
+    const labRad=radius+sw/2+(isNeedle?19:mode==="ptr"?18:19);
     for(const v of labelValues){
       const p=pt(v,labRad);
-      const anchor=p.f<0.36?"end":p.f>0.64?"start":"middle";
+      const anchor=p.f<0.38?"end":p.f>0.62?"start":"middle";
       const dy=p.f<0.12||p.f>0.88?5:4;
       out+=t(p.x.toFixed(1),(p.y+dy).toFixed(1),String(v),16,C.muted,500,anchor);
     }
@@ -452,29 +454,30 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
     out+=t(cx-radius-12,cy+5,String(low),16,C.muted,500,"end");
     out+=t(cx+radius+12,cy+5,String(high),16,C.muted,500,"start");
   }
-  // Variant D: outer-rim chevron pointer (never overlaps inner digits)
+  // Variant D: bold inner-rim white chevron pointing outward into the band (clear of outer numbers!)
   if(mode==="ptr"){
-    const tip=pt(val,radius-sw/2-2);
-    const backL={x:cx+(radius+sw/2+8)*Math.cos(tip.ang+0.075),y:cy-(radius+sw/2+8)*Math.sin(tip.ang+0.075)};
-    const backR={x:cx+(radius+sw/2+8)*Math.cos(tip.ang-0.075),y:cy-(radius+sw/2+8)*Math.sin(tip.ang-0.075)};
-    out+=`<polygon points="${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${backL.x.toFixed(1)},${backL.y.toFixed(1)} ${backR.x.toFixed(1)},${backR.y.toFixed(1)}" fill="${mutedState?C.muted:C.white}" stroke="${C.bg}" stroke-width="1.2"/>`;
+    const tip=pt(val,radius+2);
+    const backRad=radius-17;
+    const spread=0.135;
+    const backL={x:cx+backRad*Math.cos(tip.ang+spread),y:cy-backRad*Math.sin(tip.ang+spread)};
+    const backR={x:cx+backRad*Math.cos(tip.ang-spread),y:cy-backRad*Math.sin(tip.ang-spread)};
+    const notch={x:cx+(backRad+4)*Math.cos(tip.ang),y:cy-(backRad+4)*Math.sin(tip.ang)};
+    out+=`<polygon points="${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${backL.x.toFixed(1)},${backL.y.toFixed(1)} ${notch.x.toFixed(1)},${notch.y.toFixed(1)} ${backR.x.toFixed(1)},${backR.y.toFixed(1)}" fill="${mutedState?C.muted:C.white}" stroke="${C.bg}" stroke-width="2" stroke-linejoin="round"/>`;
   }
-  // Variant E: classic pivot analog needle (sweeps ONLY upper semicircle, digits cleanly BELOW pivot!)
+  // Variant E: crisp rectangular orange analog needle + minimal flat pivot pin (no bulky center circle)
   if(isNeedle){
-    const tip=pt(val,radius-1);
-    const baseHalf=3.6;
-    const nx=Math.sin(tip.ang)*baseHalf,ny=Math.cos(tip.ang)*baseHalf;
-    const tailLen=10;
-    const tx=cx-Math.cos(tip.ang)*tailLen,ty=cy+Math.sin(tip.ang)*tailLen;
+    const angDeg=(pt(val,radius).ang*180/Math.PI); // 180 (left) -> 0 (right)
+    const needleCol=mutedState?C.muted:"#ff7a29";
     out+=`<line x1="${cx-radius+sw/2+2}" y1="${cy}" x2="${cx+radius-sw/2-2}" y2="${cy}" stroke="#1f323b" stroke-width="1"/>`;
-    out+=`<polygon points="${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${(tx+nx).toFixed(1)},${(ty+ny).toFixed(1)} ${(tx-nx).toFixed(1)},${(ty-ny).toFixed(1)}" fill="${mutedState?C.muted:C.white}" stroke="${C.bg}" stroke-width="1.1"/>`;
-    out+=`<circle cx="${cx}" cy="${cy}" r="8" fill="#182730" stroke="${mutedState?C.muted:col}" stroke-width="2.4"/>`;
-    out+=`<circle cx="${cx}" cy="${cy}" r="3" fill="${mutedState?C.muted:C.white}"/>`;
-    // Digital readout sits safely below pivot (y = cy+45, clear of r=8 hub)
+    out+=`<g transform="translate(${cx},${cy}) rotate(${(-angDeg).toFixed(2)})">`;
+    out+=`<rect x="-8" y="-2.8" width="${radius+9}" height="5.6" rx="1.8" fill="${needleCol}" stroke="${C.bg}" stroke-width="1.2"/>`;
+    out+=`</g>`;
+    out+=`<circle cx="${cx}" cy="${cy}" r="4.2" fill="#182730" stroke="${C.bg}" stroke-width="1"/>`;
+    // Digital readout sits safely below pivot
     const numStr=String(valText);
     const uOffset=numStr.length*11+12;
-    out+=t(cx-(unit?10:0),cy+45,numStr,36,mutedState?C.muted:col,700,"middle");
-    if(unit)out+=t(cx+uOffset-8,cy+45,unit,17,C.muted,600,"start");
+    out+=t(cx-(unit?10:0),cy+43,numStr,36,mutedState?C.muted:col,700,"middle");
+    if(unit)out+=t(cx+uOffset-8,cy+43,unit,17,C.muted,600,"start");
     return out;
   }
   // Variants C & D: centered hero digits inside unobstructed arc
@@ -495,8 +498,8 @@ function vitalCard(x,y,w,h,title,valText,unit,val,low,high,zones,marks,caption,c
     const cx=x+w/2;
     const mode=gstyle==="arc-needle"?"needle":gstyle==="arc-ptr"?"ptr":"fill";
     const rad=mode==="needle"?56:66;
-    const cy=mode==="needle"?y+116:y+140;
-    const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,stale,missing,majorStep,minorStep,labelValues,limitInfo)+
+    const cy=mode==="needle"?y+118:y+140;
+    const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,stale,missing,majorStep,minorStep,barLabels||labelValues,limitInfo)+
       (bottomText?t(cx,y+h-11,bottomText,16,C.muted,500,"middle"):"");
     return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color);
   }
@@ -544,14 +547,14 @@ function drawGCross(cx,cy,radius,snap){
         s+=`<rect x="${xLeft.toFixed(1)}" y="${(cy-barW/2).toFixed(1)}" width="${segT.toFixed(1)}" height="${barW}" rx="2" fill="${col}" opacity="${op}"/>`;
       }
     }
-    // 1.0g green reference tick across arm
+    // 1.0g neutral reference tick across arm (color stays on bars/peaks only)
     const r10=inner+armLen*(1.0/maxG);
     if(ax.dy!==0){
       const py=cy+ax.dy*r10;
-      s+=ln(cx-barW/2-5,py.toFixed(1),cx+barW/2+5,py.toFixed(1),C.green,1.8);
+      s+=ln(cx-barW/2-5,py.toFixed(1),cx+barW/2+5,py.toFixed(1),"#b4c5cc",1.8);
     }else{
       const px=cx+ax.dx*r10;
-      s+=ln(px.toFixed(1),cy-barW/2-5,px.toFixed(1),cy+barW/2+5,C.green,1.8);
+      s+=ln(px.toFixed(1),cy-barW/2-5,px.toFixed(1),cy+barW/2+5,"#b4c5cc",1.8);
     }
     // Peak hold marker tick
     const rp=inner+armLen*clamp(ax.peak/maxG,0,1);
@@ -566,25 +569,24 @@ function drawGCross(cx,cy,radius,snap){
     // Cardinal peak readout (Porsche/AMG clarity)
     s+=t(ax.lblX,ax.lblY,fmtG(ax.peak),18,pCol,700,ax.anchor);
   }
-  // Sparse 1.0g axis note at NE diagonal
-  s+=t(cx+26,cy-inner-armLen*(1.0/maxG)+5,"1.0",16,C.green,600,"start");
+  // Neutral 0.5 / 1.0 / 1.5 g labels along upper-right of North arm
+  s+=t(cx+26,cy-inner-armLen*(1.5/maxG)+5,"1.5",16,C.muted,500,"start");
+  s+=t(cx+26,cy-inner-armLen*(1.0/maxG)+5,"1.0",16,C.white,600,"start");
   s+=t(cx+26,cy-inner-armLen*(0.5/maxG)+5,"0.5",16,C.muted,500,"start");
   return s;
 }
 
-// 2D friction circle (clean rings OR Porsche/AMG cardinal peaks + dotted crosshairs)
+// 2D friction circle (unified 1.5 g max & labeled 0.5 / 1.0 / 1.5 g rings across all G layouts)
 function drawGPlot(cx,cy,radius,snap){
   if(glayout==="cross")return drawGCross(cx,cy,radius,snap);
-  const scale=glayout==="cardinal"?1.5:2.0;
-  const rings=glayout==="cardinal"?[0.5,1.0,1.5]:[0.5,1.0,1.5,2.0];
+  const scale=1.5;
+  const rings=[0.5,1.0,1.5];
   let s="";
   rings.forEach(g=>{
     const ring=radius*g/scale;
     const isRef=g===1;
-    s+=`<circle cx="${cx}" cy="${cy}" r="${ring}" fill="none" stroke="${isRef?C.green:"#3f5966"}" stroke-width="${isRef?2.2:1.3}"${isRef?" opacity='0.88'":""}/>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="${ring}" fill="none" stroke="${isRef?"#9db4be":"#3f5966"}" stroke-width="${isRef?1.9:1.2}"${isRef?" opacity='0.88'":""}/>`;
   });
-  // Dashed 0.9g transition boundary
-  s+=`<circle cx="${cx}" cy="${cy}" r="${radius*0.9/scale}" fill="none" stroke="${C.blue}" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.72"/>`;
 
   if(glayout==="cardinal"){
     // Porsche 718 sparse dotted crosshair scale markers (every 0.25 g) instead of heavy lines
@@ -598,11 +600,6 @@ function drawGPlot(cx,cy,radius,snap){
       s+=`<circle cx="${cx}" cy="${(cy+d).toFixed(1)}" r="${dr}" fill="${dc}"/>`;
       s+=`<circle cx="${cx}" cy="${(cy-d).toFixed(1)}" r="${dr}" fill="${dc}"/>`;
     }
-    // AMG diagonal ring labels (0.5 / 1.0 / 1.5 at ~45°)
-    [0.5,1.0,1.5].forEach(g=>{
-      const rLab=radius*g/scale*0.707;
-      s+=t((cx+rLab+3).toFixed(1),(cy-rLab-2).toFixed(1),g.toFixed(1),16,g===1?C.green:C.muted,600,"start");
-    });
     // Porsche / AMG 4 cardinal peak readouts right outside perimeter
     const stale=snap.staleKey==="lateral";
     s+=t(cx,cy-radius-10,fmtG(snap.peaks.n),19,gColor(snap.peaks.n,stale),700,"middle");
@@ -614,8 +611,12 @@ function drawGPlot(cx,cy,radius,snap){
     s+=t(cx+7,cy-radius+18,"BRK",16,C.muted,700);
     s+=t(cx+7,cy+radius-5,"ACC",16,C.muted,700);
     s+=t(cx-radius-10,cy+5,"L",16,C.muted,700,"end")+t(cx+radius+10,cy+5,"R",16,C.muted,700);
-    s+=t(cx+radius/scale+6,cy-radius/scale+4,"1.0g",16,C.green,700);
   }
+  // Unified neutral diagonal ring labels (0.5 / 1.0 / 1.5 g) across both circular layouts
+  rings.forEach(g=>{
+    const rLab=radius*g/scale*0.707;
+    s+=t((cx+rLab+3).toFixed(1),(cy-rLab-2).toFixed(1),g.toFixed(1),16,g===1?C.white:C.muted,600,"start");
+  });
 
   const missing=snap.missingKey==="lateral",stale=snap.staleKey==="lateral";
   if(missing){
@@ -719,19 +720,19 @@ function trackdayPage(snap){
 
   const otMiss=snap.missingKey==="oiltemp",otStale=snap.staleKey==="oiltemp";
   const otCol=otMiss||otStale?C.muted:fluidColor(snap.oiltemp,OIL_CRIT_F,OIL_WARN_F);
-  s+=vitalCard(c1,r1,cw,ch,"OIL TEMP",snap.oiltemp,"°F",snap.oiltemp,40,320,
+  s+=vitalCard(c1,r1,cw,ch,"OIL TEMP",snap.oiltemp,"°F",snap.oiltemp,100,300,
     tempZones(OIL_CRIT_F,OIL_WARN_F),[{value:COLD_F,color:C.blue},{value:OIL_WARN_F,color:C.amber},{value:OIL_CRIT_F,color:C.red}],
-    "Warn 257° · Crit 275°F",otCol,{stale:otStale,missing:otMiss,majorStep:40,minorStep:20,segStep:20,barLabels:[40,80,120,160,200,240,280,320],labelValues:[40,120,200,320],limitInfo:{warn:OIL_WARN_F,crit:OIL_CRIT_F},altCaption:""});
+    "Warn 257° · Crit 275°F",otCol,{stale:otStale,missing:otMiss,majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300],limitInfo:{warn:OIL_WARN_F,crit:OIL_CRIT_F},altCaption:""});
 
   const ctCol=fluidColor(snap.coolant,COOLANT_CRIT_F,COOLANT_WARN_F);
-  s+=vitalCard(c2,r1,cw,ch,"COOLANT TEMP",snap.coolant,"°F",snap.coolant,40,280,
+  s+=vitalCard(c2,r1,cw,ch,"COOLANT TEMP",snap.coolant,"°F",snap.coolant,100,300,
     tempZones(COOLANT_CRIT_F,COOLANT_WARN_F),[{value:COLD_F,color:C.blue},{value:COOLANT_WARN_F,color:C.amber},{value:COOLANT_CRIT_F,color:C.red}],
-    "Warn 239° · Crit 248°F",ctCol,{majorStep:40,minorStep:20,segStep:20,barLabels:[40,80,120,160,200,240,280],labelValues:[40,120,200,280],limitInfo:{warn:COOLANT_WARN_F,crit:COOLANT_CRIT_F},altCaption:""});
+    "Warn 239° · Crit 248°F",ctCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300],limitInfo:{warn:COOLANT_WARN_F,crit:COOLANT_CRIT_F},altCaption:""});
 
   const ttCol=fluidColor(snap.transtemp,TRANS_CRIT_F,TRANS_WARN_F);
-  s+=vitalCard(c1,r2,cw,ch,"TRANS TEMP · 4650",snap.transtemp,"°F",snap.transtemp,40,280,
+  s+=vitalCard(c1,r2,cw,ch,"TRANS TEMP · 4650",snap.transtemp,"°F",snap.transtemp,100,300,
     tempZones(TRANS_CRIT_F,TRANS_WARN_F),[{value:COLD_F,color:C.blue},{value:TRANS_WARN_F,color:C.amber},{value:TRANS_CRIT_F,color:C.red}],
-    "Warn 230° · Crit 248°F",ttCol,{majorStep:40,minorStep:20,segStep:20,barLabels:[40,80,120,160,200,240,280],labelValues:[40,120,200,280],limitInfo:{warn:TRANS_WARN_F,crit:TRANS_CRIT_F},altCaption:""});
+    "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300],limitInfo:{warn:TRANS_WARN_F,crit:TRANS_CRIT_F},altCaption:""});
 
   if(slot4==="oilp"){
     const floor=oilPressureFloor(snap.rpm,snap.oiltemp);
@@ -741,7 +742,7 @@ function trackdayPage(snap){
       {from:floor,to:floor+OILP_RESERVE_PSI,fg:C.amber,bg:C.amberDim},
       {from:floor+OILP_RESERVE_PSI,to:100,fg:C.green,bg:C.greenDim}
     ],[{value:OILP_FLOOR_PSI,color:C.muted},{value:floor,color:C.red}],
-    `Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} PSI`,opCol,{majorStep:20,minorStep:10,segStep:10,barLabels:[0,20,40,60,80,100],labelValues:[0,20,60,100],limitInfo:{warn:floor+OILP_RESERVE_PSI,crit:floor,critFirst:true},altCaption:`Dynamic @ ${snap.rpm.toLocaleString()} RPM`});
+    `Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} PSI`,opCol,{majorStep:20,minorStep:10,segStep:5,barLabels:[0,20,40,60,80,100],limitInfo:{warn:floor+OILP_RESERVE_PSI,crit:floor,critFirst:true},altCaption:`Dynamic @ ${snap.rpm.toLocaleString()} RPM`});
   }else{
     s+=vitalCard(c2,r2,cw,ch,"DIFF TEMP","--","",0,40,300,[],[],"No source in catalog yet",C.muted,{missing:true,noSource:true});
   }
