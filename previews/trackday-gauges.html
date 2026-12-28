@@ -98,7 +98,7 @@ svg{display:block;width:100%;height:auto;aspect-ratio:1280/480}
     <span class="swatch"><span class="dot" style="background:var(--red)"></span>Red — Critical</span>
     <span class="swatch"><span class="dot" style="background:#b4c5cc"></span>Muted — Stale / No data</span>
   </div>
-  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58/ZF 8HP51 references (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;21.8 PSI or RPM/temp floor, warn within +5 PSI; <code>DME 4436</code> abs-vs-gauge caveat still open — do not treat oil-pressure floor as validated until verified on-car). Temperature scales use a truncated 100–300°F track origin with an explicit <code>//</code> break mark (FAA HF-STD-001B §5.6.3.3.1.5). Scale labels compare sparse endpoints, major ticks, and Warn/Crit boundaries. G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
+  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58/ZF 8HP51 references (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;21.8 PSI or RPM/temp floor, warn within +5 PSI; <code>DME 4436</code> abs-vs-gauge caveat still open — do not treat oil-pressure floor as validated until verified on-car). Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Scale labels compare sparse endpoints, major ticks, and Warn/Crit boundaries. G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
 </main>
 <script>
 const C={
@@ -268,12 +268,6 @@ function card(x,y,w,h,title,body,stroke=C.border,badgeText=null,badgeCol=C.muted
   return out+body;
 }
 
-// Explicit truncated-axis break marker (//) for scales omitting zero (FAA HF-STD-001B §5.6.3.3.1.5)
-function axisBreakMark(x,y,h){
-  return ln(x-3,y+h+3,x+1,y-3,C.bg,3.4)+ln(x-3,y+h+3,x+1,y-3,C.muted,1.5)+
-         ln(x+2,y+h+3,x+6,y-3,C.bg,3.4)+ln(x+2,y+h+3,x+6,y-3,C.muted,1.5);
-}
-
 // Variant A: Solid horizontal zone bar with mutually exclusive Scale labels mode
 function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=0,minorStep=0,labelValues=[],limitInfo=null){
   if(missingState){
@@ -290,7 +284,6 @@ function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=
   const frac=clamp((val-low)/(high-low),0,1);
   const col=mutedState?C.muted:activeBandColor(zones,val);
   if(frac>0)out+=`<rect x="${x}" y="${y}" width="${Math.max(4,w*frac).toFixed(1)}" height="${h}" rx="${h/2}" fill="${col}"/>`;
-  if(low>0)out+=axisBreakMark(x+11,y,h);
   if(minorStep>0){
     for(let v=Math.ceil(low/minorStep)*minorStep;v<=high+0.001;v+=minorStep){
       const isMaj=majorStep>0&&Math.abs((v-low)/majorStep-Math.round((v-low)/majorStep))<0.01;
@@ -343,7 +336,6 @@ function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingS
     const lit=i<litCount;
     out+=`<rect x="${sx.toFixed(1)}" y="${y}" width="${sw.toFixed(1)}" height="${h}" rx="${rx}" fill="${lit?activeCol:(bgZone?bgZone.bg:C.track)}" opacity="${lit?1:0.82}"/>`;
   }
-  if(low>0)out+=axisBreakMark(x+11,y,h);
   // Major ticks aligned cleanly on segment seams (low + k*majorStep)
   if(majorStep>0){
     for(let v=low;v<=high+0.001;v+=majorStep){
@@ -420,10 +412,6 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
       const p2=pt(v,radius+sw/2+(isMaj?9:5));
       out+=ln(p1.x.toFixed(1),p1.y.toFixed(1),p2.x.toFixed(1),p2.y.toFixed(1),isMaj?C.muted:C.tickMinor,isMaj?1.8:1.1);
     }
-  }
-  if(low>0){
-    // Subtle truncated-origin break mark near left end of arc (FAA HF-STD-001B §5.6.3.3.1.5)
-    out+=axisBreakMark(cx-radius+2,cy-10,12);
   }
   // Warn / Critical markers crossing arc
   for(const m of marks){
