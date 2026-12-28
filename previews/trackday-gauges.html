@@ -91,7 +91,7 @@ svg{display:block;width:100%;height:auto;aspect-ratio:1280/480}
     <span class="swatch"><span class="dot" style="background:var(--red)"></span>Red — Critical</span>
     <span class="swatch"><span class="dot" style="background:#b4c5cc"></span>Muted — Stale / No data</span>
   </div>
-  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58/ZF 8HP51 references (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;21.8 PSI or RPM/temp floor, warn within +5 PSI; <code>DME 4436</code> abs-vs-gauge caveat still open — do not treat oil-pressure floor as validated until verified on-car). Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Scale labels compare sparse endpoints and major ticks. G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
+  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58 mapped-cooling, HP Academy, ZF 8HP51, and paddock guidance (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F — intentionally above B58 221–230°F Eco/cruise targets to avoid false alarms, tighten to 221°F only on custom 85–90°C track maps; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;21.8 PSI or RPM/temp floor, warn within +5 PSI; <code>DME 4436</code> abs-vs-gauge caveat still open — do not treat oil-pressure floor as validated until verified on-car). Production apps should gate high-coolant alerts on running/speed state to suppress pit-lane heat-soak alarms. Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Scale labels compare sparse endpoints and major ticks. G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
 </main>
 <script>
 const C={
@@ -103,14 +103,14 @@ const C={
 
 let state="normal",gstyle="solid",slabels="off",glayout="rings",tracer="ribbon",persistence="long";
 
-// Shared thresholds (°F, PSI) — synced with tokens.json
-const COLD_F=176;           // 80 °C
-const OIL_WARN_F=257;       // 125 °C
-const OIL_CRIT_F=275;       // 135 °C (paddock / thermal-derate threshold)
-const COOLANT_WARN_F=239;   // 115 °C
+// Shared thresholds (°F, PSI) — synced with tokens.json (inclusive >= warn / >= crit)
+const COLD_F=176;           // 80 °C (HPA cold moisture/fuel floor)
+const OIL_WARN_F=257;       // 125 °C (HPA 120–130 °C thinning/pressure-drop band)
+const OIL_CRIT_F=275;       // 135 °C (synthetic / paddock thermal-derate ceiling)
+const COOLANT_WARN_F=239;   // 115 °C (above B58 221–230 °F Eco/cruise mapped cooling)
 const COOLANT_CRIT_F=248;   // 120 °C (B58 component protection)
 const TRANS_WARN_F=230;     // 110 °C (ZF 8HP51 elevated track band)
-const TRANS_CRIT_F=248;     // 120 °C (~250°F limp zone)
+const TRANS_CRIT_F=248;     // 120 °C (~250 °F TCM soft limp zone)
 const OILP_FLOOR_PSI=21.8;  // 1.5 bar static critical floor
 const OILP_RESERVE_PSI=5;   // warn within +5 PSI of modeled floor
 
