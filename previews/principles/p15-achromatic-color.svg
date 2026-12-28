@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" width="720" height="176" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="720" height="176" rx="10" fill="#070e12"/>
+  <rect x="10" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#5b2830" stroke-width="1.5"/>
+  <rect x="370" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#245c47" stroke-width="1.5"/>
+  <rect x="20" y="18" width="54" height="20" rx="5" fill="#3b151a" stroke="#ff5969" stroke-width="1"/>
+  <text x="47" y="32" fill="#ff5969" font-size="11" font-weight="700" text-anchor="middle">BAD</text>
+  <rect x="380" y="18" width="60" height="20" rx="5" fill="#113026" stroke="#49b88d" stroke-width="1"/>
+  <text x="410" y="32" fill="#49b88d" font-size="11" font-weight="700" text-anchor="middle">GOOD</text>
+  <text x="82" y="32" fill="#b4c5cc" font-size="11">Pure blue text + blinking readout</text>
+  <rect x="26" y="48" width="148" height="90" rx="6" fill="#06090c" stroke="#ff0000" stroke-width="1.2"/>
+  <text x="100" y="88" fill="#0000ff" font-size="18" font-weight="700" text-anchor="middle">138 &#176;F</text>
+  <text x="100" y="114" fill="#ff0000" font-size="9" text-anchor="middle">Pure blue/red glare</text>
+  <text x="100" y="128" fill="#80929a" font-size="8" text-anchor="middle">user skin overrides status</text>
+  <rect x="186" y="48" width="148" height="90" rx="6" fill="#0b141a" stroke="#ff5969" stroke-dasharray="4 3"/>
+  <text x="260" y="88" fill="#ff5969" font-size="18" font-weight="700" text-anchor="middle" opacity="0.32">251 &#176;F</text>
+  <text x="260" y="114" fill="#ff5969" font-size="9" text-anchor="middle">FLASHING TEXT</text>
+  <text x="260" y="128" fill="#80929a" font-size="8" text-anchor="middle">Unreadable while off</text>
+  <text x="180" y="158" fill="#9aadb5" font-size="10" text-anchor="middle">Fails peripheral vision &amp; focus acuity</text>
+
+  <text x="448" y="32" fill="#b4c5cc" font-size="11">Grayscale-first + steady digits</text>
+  <rect x="386" y="48" width="148" height="90" rx="6" fill="#0b141a" stroke="#334c58"/>
+  <circle cx="460" cy="91" r="30" fill="none" stroke="#9db4be" stroke-width="1.4"/>
+  <circle cx="460" cy="91" r="15" fill="none" stroke="#455f6b"/>
+  <circle cx="443" cy="84" r="4" fill="#37cafa" stroke="#f7fbfc" stroke-width="1.2"/>
+  <text x="460" y="131" fill="#b4c5cc" font-size="8" text-anchor="middle">Neutral rings &#183; cyan #37cafa</text>
+  <rect x="546" y="48" width="148" height="90" rx="6" fill="#0b141a" stroke="#ff5969" stroke-width="1.6"/>
+  <rect x="640" y="56" width="46" height="17" rx="4" fill="#4a1920" stroke="#ff5969"/>
+  <text x="663" y="68" fill="#ff5969" font-size="8" font-weight="700" text-anchor="middle">CRIT</text>
+  <text x="615" y="96" fill="#edf4f7" font-size="22" font-weight="700" text-anchor="middle">251 &#176;F</text>
+  <circle cx="562" cy="64" r="4.5" fill="#ff5969"/>
+  <text x="620" y="128" fill="#b4c5cc" font-size="8" text-anchor="middle">Steady text &#183; dot pulses only</text>
+  <text x="540" y="158" fill="#b4c5cc" font-size="10" text-anchor="middle">HF-STD-001B &#167;5.6.6.2 &#183; &#167;5.6.6.11.6</text>
+</svg>
