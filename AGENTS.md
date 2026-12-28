@@ -36,7 +36,7 @@ Do **not** reverse these unless the user explicitly asks:
    - G-meter rings and ring labels remain neutral achromatic gray/white; color belongs on the live ball, tracers, active bar-cross segments, and readouts.
 4. **Gauge & scale invariants (`previews/trackday-gauges.html`):**
    - Uniform **`100–300°F`** truncated track-range temp bars (`40 × 5°F` segments). Do **not** overlay `//` axis-break marks on active bars/arcs — it reads as a visual glitch (document the intentional automotive exception to zero-origin per `FAA HF-STD-001B §5.6.3.3.1.5`).
-   - Oil pressure: **`0–100 PSI`** (`20 × 5 PSI` segments), showing only the dynamic red `Crit` floor tick and amber `floor + 5` `Warn` tick (no static `21.8 PSI` muted tick). If `oiltemp` is `stale`/`missing`, omit the hot-oil `-5 PSI` reduction so the modelled floor stays conservative and label `(est.)`.
+   - 4th tile is fixed to **Oil Pressure** (no `Diff Temp` dropdown toggle). **`0–100 PSI`** (`20 × 5 PSI` segments), showing only the dynamic red `Crit` floor tick and amber `floor + 5` `Warn` tick (no static `21.8 PSI` muted tick). If `oiltemp` is `stale`/`missing`, omit the hot-oil `-5 PSI` reduction so the modelled floor stays conservative and label `(est.)`.
    - No raw hex DIDs in driving-screen titles (keep `DME 4436` / `4650` notes outside the `<svg>` or in `SIGNAL_SOURCE_CATALOG.md`).
    - Optional analog needle style keeps the **rectangular `#ff7a29` orange needle** with a heavy `#03090d` outline (`stroke-width="2.0"`).
    - Chrome-free `1280 × 480` SVG canvas — no persistent menus, mode banners, or settings bars inside the driving display.

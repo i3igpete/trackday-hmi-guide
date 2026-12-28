@@ -82,12 +82,6 @@ svg{display:block;width:100%;height:auto;aspect-ratio:1280/480}
         <option value="max">Max (12 s)</option>
       </select>
     </label>
-    <label for="slot4">4th tile
-      <select id="slot4">
-        <option value="oilp" selected>Oil Pressure (active)</option>
-        <option value="diff">Diff Temp (no source)</option>
-      </select>
-    </label>
   </div>
   <section class="stage" aria-label="Trackday all-in-one dashboard mockup"></section>
   <div class="caption"><strong id="page-name"></strong><span id="state-note"></span></div>
@@ -108,7 +102,7 @@ const C={
   ringMinor:"#5a7684",ringMajor:"#9db4be",crosshair:"#62818f",tickMinor:"#62818f",needle:"#ff7a29"
 };
 
-let state="normal",gstyle="solid",slabels="off",glayout="rings",tracer="ribbon",persistence="long",slot4="oilp";
+let state="normal",gstyle="solid",slabels="off",glayout="rings",tracer="ribbon",persistence="long";
 
 // Shared thresholds (°F, PSI) — synced with tokens.json
 const COLD_F=176;           // 80 °C
@@ -155,8 +149,7 @@ function oilpColor(psi,rpm,oilF){
   if(psi<floor+OILP_RESERVE_PSI)return C.amber;
   return C.green;
 }
-function statusBadgeFor(col,stale=false,missing=false,noSource=false){
-  if(noSource)return{text:"NO SOURCE",color:C.muted};
+function statusBadgeFor(col,stale=false,missing=false){
   if(missing)return{text:"NO DATA",color:C.muted};
   if(stale)return{text:"STALE",color:C.muted};
   if(col===C.red)return{text:"CRIT",color:C.red};
@@ -469,12 +462,12 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
 
 // Unified vital card renderer across all 5 gauge styles (A–E)
 function vitalCard(x,y,w,h,title,valText,unit,val,low,high,zones,marks,caption,col,opts={}){
-  const {stale=false,missing=false,noSource=false,majorStep=40,minorStep=20,labelValues=[],barLabels=null,segStep=0,limitInfo=null,altCaption=""}=opts;
-  const badge=statusBadgeFor(col,stale,missing,noSource);
+  const {stale=false,missing=false,majorStep=40,minorStep=20,labelValues=[],barLabels=null,segStep=0,limitInfo=null,altCaption=""}=opts;
+  const badge=statusBadgeFor(col,stale,missing);
   const stroke=badge?(badge.color===C.muted?C.border:badge.color):C.border;
   // When Warn/Crit numbers sit on the scale boundary, avoid duplicating them below the card
   const bottomText=(slabels==="limits"&&limitInfo)?altCaption:caption;
-  const isArc=(gstyle==="arc-fill"||gstyle==="arc-ptr"||gstyle==="arc-needle")&&!noSource;
+  const isArc=(gstyle==="arc-fill"||gstyle==="arc-ptr"||gstyle==="arc-needle");
   if(isArc){
     const cx=x+w/2;
     const mode=gstyle==="arc-needle"?"needle":gstyle==="arc-ptr"?"ptr":"fill";
@@ -719,24 +712,20 @@ function trackdayPage(snap){
     tempZones(TRANS_CRIT_F,TRANS_WARN_F),[{value:COLD_F,color:C.blue},{value:TRANS_WARN_F,color:C.amber},{value:TRANS_CRIT_F,color:C.red}],
     "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300],limitInfo:{warn:TRANS_WARN_F,crit:TRANS_CRIT_F},altCaption:""});
 
-  if(slot4==="oilp"){
-    const oilTempDegraded=otMiss||otStale;
-    // Conservative fallback when oil temp is stale/missing: omit hot-oil -5 PSI reduction so floor stays protective
-    const oilFForFloor=oilTempDegraded?150:snap.oiltemp;
-    const floor=Math.max(OILP_FLOOR_PSI,oilPressureFloor(snap.rpm,oilFForFloor));
-    const opCol=oilpColor(snap.oilp,snap.rpm,oilFForFloor);
-    const rpmStr=snap.rpm.toLocaleString("en-US");
-    const opCap=oilTempDegraded?`Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} (est.)`:`Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} PSI`;
-    const opAlt=oilTempDegraded?`Est. @ ${rpmStr} RPM (no live oil T)`:`Dynamic @ ${rpmStr} RPM`;
-    s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",snap.oilp,0,100,[
-      {from:0,to:floor,fg:C.red,bg:C.redDim},
-      {from:floor,to:floor+OILP_RESERVE_PSI,fg:C.amber,bg:C.amberDim},
-      {from:floor+OILP_RESERVE_PSI,to:100,fg:C.green,bg:C.greenDim}
-    ],[{value:floor,color:C.red},{value:floor+OILP_RESERVE_PSI,color:C.amber}],
-    opCap,opCol,{majorStep:20,minorStep:10,segStep:5,barLabels:[0,20,40,60,80,100],limitInfo:{warn:floor+OILP_RESERVE_PSI,crit:floor,critFirst:true},altCaption:opAlt});
-  }else{
-    s+=vitalCard(c2,r2,cw,ch,"DIFF TEMP","--","",0,40,300,[],[],"No source in catalog yet",C.muted,{missing:true,noSource:true});
-  }
+  const oilTempDegraded=otMiss||otStale;
+  // Conservative fallback when oil temp is stale/missing: omit hot-oil -5 PSI reduction so floor stays protective
+  const oilFForFloor=oilTempDegraded?150:snap.oiltemp;
+  const floor=Math.max(OILP_FLOOR_PSI,oilPressureFloor(snap.rpm,oilFForFloor));
+  const opCol=oilpColor(snap.oilp,snap.rpm,oilFForFloor);
+  const rpmStr=snap.rpm.toLocaleString("en-US");
+  const opCap=oilTempDegraded?`Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} (est.)`:`Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} PSI`;
+  const opAlt=oilTempDegraded?`Est. @ ${rpmStr} RPM (no live oil T)`:`Dynamic @ ${rpmStr} RPM`;
+  s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",snap.oilp,0,100,[
+    {from:0,to:floor,fg:C.red,bg:C.redDim},
+    {from:floor,to:floor+OILP_RESERVE_PSI,fg:C.amber,bg:C.amberDim},
+    {from:floor+OILP_RESERVE_PSI,to:100,fg:C.green,bg:C.greenDim}
+  ],[{value:floor,color:C.red},{value:floor+OILP_RESERVE_PSI,color:C.amber}],
+  opCap,opCol,{majorStep:20,minorStep:10,segStep:5,barLabels:[0,20,40,60,80,100],limitInfo:{warn:floor+OILP_RESERVE_PSI,crit:floor,critFirst:true},altCaption:opAlt});
   return s;
 }
 
@@ -763,7 +752,7 @@ function render(){
   document.querySelector("#persistence-wrap").classList.toggle("disabled",isCross);
 }
 
-["state","gstyle","slabels","glayout","tracer","persistence","slot4"].forEach(id=>{
+["state","gstyle","slabels","glayout","tracer","persistence"].forEach(id=>{
   document.querySelector("#"+id).addEventListener("change",e=>{
     if(id==="state")state=e.target.value;
     else if(id==="gstyle")gstyle=e.target.value;
@@ -771,7 +760,6 @@ function render(){
     else if(id==="glayout")glayout=e.target.value;
     else if(id==="tracer")tracer=e.target.value;
     else if(id==="persistence")persistence=e.target.value;
-    else if(id==="slot4")slot4=e.target.value;
     render();
   });
 });
