@@ -135,7 +135,7 @@ Cross-checked competing DIDs/PIDs against `kchan438/supralink`'s [full DME `0x12
 
 | Request | B58 Catalog Name (Unit) | Warm MOST | Warm HSFZ | Cross-Project Takeaway |
 |---|---|---|---|---|
-| `22 44 36` | Actual oil pressure value **(absolute pressure)** (`hPa`) | `2,499` (`09C3`) | `2,515` | Subtracting `4201` (`1,010.5 hPa`) → `~21.6 PSI` gauge vs `36.3 PSI` raw. **Still needs key-on/engine-off verification.** |
+| `22 44 36` | Actual oil pressure value **(absolute pressure)** (`hPa`) | `2,499` (`09C3`) | `2,515` | Matches `B58O1` ROM (`00005D55508C05`) idle target `2,500 hPa` (`36.3 PSI`); `5.5k–7k RPM` target is `5,500 hPa` (`79.8 PSI`). **Still verify engine-off vs `4201`.** |
 | `22 58 6F` | Oil pressure (`hPa`) | `2,375` (`0947`) | `2,729` | **Live on A90** (used by `iDriveDeck`/`Custom-ID6`/`gr-deck`). Compare vs `4436` under load & engine-off. |
 | `22 44 02` | Oil temperature after filter (`°C`) | `105.75` (`00CD`) | `109.5` | SupraLink primary; ~22.75 °C warmer than sump `4425`. |
 | `22 44 25` | Oil temperature in the sump (`°C`) | `83` (`033E`) | Timeout | **Live on A90** (`Custom-ID6-Apps`); explains why sump vs after-filter temps differ significantly at idle. |

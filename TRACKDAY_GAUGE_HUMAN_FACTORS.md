@@ -205,39 +205,37 @@ Use the same color meaning across every page so a glance transfers directly:
 - **Muted gray + explicit badge (`STALE` / `NO DATA` / `NO SOURCE`):** signal
   age or unavailability; never styled green or zero.
 
-| Signal | Cold (Blue) | Operating (Green) | Warn (Amber) | Critical (Red) | Basis / Notes |
+| Signal | Cold (Blue) | Operating (Green) | Warn (Amber) | Critical (Red) | Source Key |
 | --- | --- | --- | --- | --- | --- |
-| Oil Temp (`DME 4402`) | `<176°F` (`80°C`) | `176–256°F` | `257°F` (`125°C`) | `275°F` (`135°C`) | Best balance across sources: `176°F` matches HPA's cold-moisture floor; `257°F` matches `value_limits.h` `oilHotC` and sits inside HPA's `120–130°C` thinning zone; `275°F` reflects common synthetic/paddock derate rules (pressure drop, not instant breakdown, is the primary risk). |
-| Coolant Temp (`DME 4300`) | `<176°F` (`80°C`) | `176–238°F` | `239°F` (`115°C`) | `248°F` (`120°C`) | Deliberately kept **above** B58 Eco/cruise mapped cooling (`221–230°F / 105–110°C`) so highway cruise and cooldown laps do not trigger false alarms. `239°F` matches `value_limits.h` `coolantHotC`; B58 protection escalates at `115–120°C`. *Custom `85–90°C` track-map note:* tighten `Warn` to `221°F (105°C)` only if the DME cooling target is lowered. |
-| Trans Temp (`DME 4650`, ZF 8HP51) | `<176°F` (`80°C`) | `176–229°F` | `230°F` (`110°C`) | `248°F` (`120°C`) | Normal operating `176–212°F (80–100°C)`; `zf.com` LifeguardFluid 8/9 warns sustained high temp accelerates aging (shorten 150k km interval). Secondary BMW/ZF 8HP summaries place Hot Mode around `130–135°C (266–275°F)` and overheat fault/limp near `140–145°C (284–293°F)` *(verify exact `GA8HP51Z` calibration in ISTA)*. `230 / 248°F` keeps a protective margin ahead of sustained `>120°C` oxidation; matches `value_limits.h` `transHotC`. |
-| Radiator Outlet (`DME 5890`) | `<140°F` | `140–219°F` | — | `220°F` | Matches `value_limits.h` `RADIATOR_HOT_C`. |
-| Intake Air (`DME 580F`) | — | `<122°F` | `122°F` (`50°C`) | `150°F` | Matches `value_limits.h` `intakeCautionC` / `intakeHotC`. |
-| Oil Pressure (`DME 4436*`) | — | `≥ floor + 5 PSI` | `< floor + 5 PSI` | `<21.8 PSI` or `< floor` | Uses `value_limits.h` `oilPressureFloor(rpm, oilC)` + `1.5 bar` static floor. *[`SIGNAL_SOURCE_CATALOG.md`](SIGNAL_SOURCE_CATALOG.md) notes `2026-12-12` idle scan labels `4436` absolute pressure (`2,499 hPa` ≈ `21.6 PSI` gauge after subtracting `4201`); verify engine-off before adjusting code.* |
+| Oil Temp (`DME 4402`) | `<176°F` (`80°C`) | `176–256°F` | `257°F` (`125°C`) | `275°F` (`135°C`) | `value_limits.h` + HPA + paddock |
+| Coolant Temp (`DME 4300`) | `<176°F` (`80°C`) | `176–238°F` | `239°F` (`115°C`) | `248°F` (`120°C`) | `B58O1` ROM + `value_limits.h` |
+| Trans Temp (`DME 4650`, 8HP51) | `<176°F` (`80°C`) | `176–229°F` | `230°F` (`110°C`) | `248°F` (`120°C`) | `zf.com` + 8HP + `value_limits.h` |
+| Radiator Outlet (`DME 5890`) | `<140°F` | `140–219°F` | — | `220°F` | `value_limits.h` |
+| Intake Air (`DME 580F`) | — | `<122°F` | `122°F` (`50°C`) | `150°F` | `value_limits.h` |
+| Oil Pressure (`DME 4436*`) | — | `≥ floor + 5 PSI` | `< floor + 5 PSI` | `<21.8 PSI` or `< floor` | `value_limits.h` + `B58O1` ROM* |
 
-External track/engineering limits blend oil-formulator guidance, motorsport
-technical articles, and BMW DME/ISTA descriptions rather than an official
-Toyota GR Supra track manual. Treat them as configurable starting defaults
-(machine-readable copy in [`tokens.json`](tokens.json)). Threshold checks are
-inclusive (`>= Warn`, `>= Critical`), and implementations should consider
-**conditional alarm gating** (MoTeC best practice: arm high-coolant alerts only
-while running / above a speed threshold such as `50 km/h` for `30 s`) to
-suppress **paddock post-shutdown heat-soak nuisance alarms**.
+Key notes (defaults live in [`tokens.json`](tokens.json); checks are inclusive `>= Warn`, `>= Critical`):
+- **Coolant:** kept above stock `B58O1` Eco target (`221°F / 105°C`) to avoid false cruise/cooldown alarms; tighten `Warn` to `221°F` only on lowered `85–90°C` custom track maps. Gate high-coolant alerts on running/speed state (MoTeC pattern, e.g., `>50 km/h` for `30 s`) to prevent pit-lane heat-soak nuisance alarms.
+- **Oil Temp:** `176°F` clears cold moisture; `257°F` sits inside HPA's `120–130°C` viscosity-thinning zone (pressure drop, not instant breakdown, is the main risk).
+- **Trans Temp:** `zf.com` LifeguardFluid 8/9 warns sustained high temp accelerates aging (no single bulk max published; `86–122°F` is service fill-check only). Secondary 8HP docs place Hot Mode near `130–135°C` and fault/limp near `140–145°C` *(verify `GA8HP51Z` in ISTA)*.
+- **Oil Pressure (`*`):** `2026-12-12` idle scan (`2,499 hPa`) matches the `B58O1` ROM's `2,500 hPa` idle target (see [`SIGNAL_SOURCE_CATALOG.md`](SIGNAL_SOURCE_CATALOG.md)); abs-vs-gauge still needs an engine-off check against `22 42 01`.
 
 ### Cross-source temperature limit comparison
 
-Independent check of commonly cited motorsport references (2026-12-28). Columns
-are labeled by source; unverified "factory default" attributions are called out
-explicitly.
+Independent check (2026-12-28). Values are terse starting points; caveats follow below.
 
-| System / Fluid | Carroll Smith (*Prepare / Tune / Engineer to Win*) | High Performance Academy (`hpacademy.com`) | AiM Race Studio 3 / MoTeC Dash Manager | BMW B58 / ZF 8HP51 (Mapped Cooling & OEM) | Selected Starting Default |
+| Fluid / System | Carroll Smith | HP Academy | AiM RS3 / MoTeC | Stock `B58O1` ROM (`00005D55508C05`) | Starting Default |
 | --- | --- | --- | --- | --- | --- |
-| **Engine Oil** | Classic **~194°F (90°C)** baseline; warns against running too cold and stresses external cooling for 1970s–80s oils *(exact printed upper bounds not verified here verbatim)*. | Optimum **`212–230°F (100–110°C)`**; synthetic track **`212–248°F (100–120°C)`**; warns **`<176–194°F`** (moisture/fuel) and **`>248–266°F (120–130°C)`** thinning/pressure loss. | **No universal factory defaults** shipped by AiM or MoTeC. Common team/user configs: AiM `160 / 250 / 275°F`; MoTeC club GT `125–130°C (257–266°F)`. | Modern synthetics run `220–235°F` in light cruise; BMW turbo thermal derate / paddock ceiling near `275°F (135°C)`. | Cold `<176°F` · **`Warn 257°F`** · **`Crit 275°F`** (keep oil-pressure floor active alongside temp). |
-| **Engine Coolant** | Classic **~194°F (90°C)** target; emphasizes pressurized cap integrity *(1970s–80s non-mapped race engines)*. | Sweet spot **`194–203°F (90–95°C)`**; safe track window **`185–221°F (85–105°C)`**; notes OEM road cars run `100°C+` for MPG. | **No universal factory defaults.** MoTeC training docs use `95°C / 100°C` examples (with speed/RPM gating); common club GT user configs alert at `221–240°F (105–116°C)`. | **Electronic Heat Management Module (HMM):** Eco/cruise **`221–230°F (105–110°C)`** · Comfort `203–221°F` · Sport/load **`194–203°F (90–95°C)`** · custom track flash `185–194°F`. | Cold `<176°F` · **`Warn 239°F`** · **`Crit 248°F`** *(avoids false Eco/cooldown alarms; `221°F` only for lowered track maps)*. |
-| **Gearbox (ZF 8HP51)** | Warns heat destroys gear oil film above ~**250°F (121°C)** and advocates dedicated coolers. | Not cited for ZF 8HP51. | **Unconfigured by default** in both AiM and MoTeC; common track user alarms `240–266°F (116–130°C)`. | Normal `176–212°F (80–100°C)`; `zf.com` LifeguardFluid 8/9 flags accelerated aging at sustained high temp (no single bulk max published; `86–122°F` is service fill-check only). Secondary 8HP docs cite Hot Mode `~130–135°C`, fault/limp `~140–145°C`. | Cold `<176°F` · **`Warn 230°F`** · **`Crit 248°F`** *(protective margin before `>120°C` oxidation)*. |
-| **Differential** | Warns hypoid gear oil breaks down rapidly above ~**250°F (121°C)** without cooling. | Not cited. | **Unconfigured by default** in both AiM and MoTeC; common track user alarms `250–275°F (121–135°C)`. | **No A90 Supra diff-temp signal** in catalog yet (removed from active mockup). | Reference only (not shown in mockup): consider `Warn ~250°F / Crit ~275°F` once sourced. |
-| **Brake Fluid** | Keep below wet boiling point; fresh high-boiling fluid per event. | — | Not typically logged via fluid thermistor (rotor/caliper IR or thermal paint used instead). | — | Not logged in mockup. |
+| **Engine Oil** | `~194°F` (`90°C`) baseline | Opt `212–230°F`; track `212–248°F`; warn `>248–266°F` | No factory default; user configs `250–275°F` | Target pressure `36.3 PSI` idle → `79.8 PSI` `≥5.5k RPM` | `<176` / `257` / `275°F` |
+| **Engine Coolant** | `~194°F` (`90°C`) baseline | Sweet `194–203°F`; safe `185–221°F` | No factory default; docs `95–100°C`, user `221–240°F` | Eco `221°F`; Norm `203–208°F`; High `189–194°F`; Max `187°F`; 100% fan `+18°C` | `<176` / `239` / `248°F` |
+| **Gearbox (8HP51)** | Cooler above `~250°F` | — | Unconfigured; user `240–266°F` | Normal `176–212°F`; Hot Mode `~266–275°F` (8HP docs) | `<176` / `230` / `248°F` |
+| **Differential** | Cooler above `~250°F` | — | Unconfigured; user `250–275°F` | No A90 source yet | Ref only (`~250/275°F`) |
+| **Brake Fluid** | Below wet boiling pt | — | Not logged via fluid thermistor | — | Not in mockup |
 
-> **Why no `221°F` (`105°C`) coolant alarm?** A 1990s track-car chart flags normal B58 highway cruise (`221–230°F`) as overheating. Our starting defaults follow the **OEM mapped-cooling ceiling** for coolant, **HPA + synthetic paddock guidance** for oil, and **ZF 8HP51** guidance for transmission — paired with conditional alarm gating (MoTeC pattern) in production apps.
+Caveats:
+- **Carroll Smith** (*Prepare/Tune/Engineer to Win*): reflects 1970s–80s oils/engines; exact upper bounds not verified verbatim here.
+- **AiM RS3 / MoTeC:** neither ships universal factory defaults; listed numbers are common user/team configs.
+- **`B58O1` ROM (`00005D55508C05`):** decoded from `dmacpro91/BMW-XDFs/B58gen2/` — reference Gen 2 stock ROM (verify exact A90 Supra SW ID before treating as A90-identical). Fan PWM hits `50%` at `+13..16°C` and `100%` at `+18°C` above target (`235°F` Normal / `253°F` Eco).
 
 ### G-meter direction and performance reference
 
