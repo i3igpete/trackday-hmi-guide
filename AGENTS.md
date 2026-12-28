@@ -40,7 +40,7 @@ Do **not** reverse these unless the user explicitly asks:
    - No raw hex DIDs in driving-screen titles (keep `DME 4436` / `4650` notes outside the `<svg>` or in `SIGNAL_SOURCE_CATALOG.md`).
    - Optional analog needle style keeps the **rectangular `#ff7a29` orange needle** with a heavy `#03090d` outline (`stroke-width="2.0"`).
    - Chrome-free `1280 × 480` SVG canvas — no persistent menus, mode banners, or settings bars inside the driving display.
-   - `Scale labels` modes (*Endpoints only*, *Major ticks ≥16 px*, *Warn / Crit boundaries*) are mutually exclusive.
+   - `Scale labels` offers *Endpoints only* or *Major ticks ≥16 px* (no *Warn / Crit boundaries* option — the two numbers bunch too closely together on the bar/arc).
 5. **G-meter invariants:**
    - Unified **`1.5 g`** max radius with neutral `0.5` / `1.0` / `1.5` ring labels across all 3 layouts (*Clean rings*, *Cardinal peaks*, *Dual-axis bar cross*).
    - Keep `LAT` / `LONG` / `TOTAL` fixed at the bottom and cardinal peaks at N/E/S/W. Do **not** re-add peak envelope dots.

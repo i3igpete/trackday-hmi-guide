@@ -55,7 +55,6 @@ svg{display:block;width:100%;height:auto;aspect-ratio:1280/480}
       <select id="slabels">
         <option value="off" selected>Endpoints only</option>
         <option value="major">Major ticks (≥16 px)</option>
-        <option value="limits">Warn / Crit boundaries</option>
       </select>
     </label>
     <label for="glayout">G layout
@@ -92,7 +91,7 @@ svg{display:block;width:100%;height:auto;aspect-ratio:1280/480}
     <span class="swatch"><span class="dot" style="background:var(--red)"></span>Red — Critical</span>
     <span class="swatch"><span class="dot" style="background:#b4c5cc"></span>Muted — Stale / No data</span>
   </div>
-  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58/ZF 8HP51 references (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;21.8 PSI or RPM/temp floor, warn within +5 PSI; <code>DME 4436</code> abs-vs-gauge caveat still open — do not treat oil-pressure floor as validated until verified on-car). Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Scale labels compare sparse endpoints, major ticks, and Warn/Crit boundaries. G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
+  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58/ZF 8HP51 references (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;21.8 PSI or RPM/temp floor, warn within +5 PSI; <code>DME 4436</code> abs-vs-gauge caveat still open — do not treat oil-pressure floor as validated until verified on-car). Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Scale labels compare sparse endpoints and major ticks. G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
 </main>
 <script>
 const C={
@@ -127,15 +126,6 @@ const fmtG=v=>(Math.abs(v)<0.005?0:v).toFixed(2); // prevent "-0.00" artifact
 const t=(x,y,s,size=20,color=C.text,weight=600,anchor="start")=>`<text x="${x}" y="${y}" fill="${color}" font-size="${Math.max(size,16)}" font-weight="${weight}" text-anchor="${anchor}">${esc(s)}</text>`;
 const r=(x,y,w,h,fill=C.panel,stroke=C.border,rx=10)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
 const ln=(x1,y1,x2,y2,color=C.border,width=1.2,dash="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}"${dash?` stroke-dasharray="${dash}"`:""}/>`;
-// Color-coded combined boundary label (e.g., amber 257 / red 275, or red 60 / amber 65 for oil pressure)
-function limitLabelText(x,y,limitInfo,mutedState=false,anchor="middle"){
-  if(!limitInfo)return"";
-  const a=limitInfo.critFirst?{v:Math.round(limitInfo.crit),c:C.red}:{v:Math.round(limitInfo.warn),c:C.amber};
-  const b=limitInfo.critFirst?{v:Math.round(limitInfo.warn),c:C.amber}:{v:Math.round(limitInfo.crit),c:C.red};
-  const ca=mutedState?C.muted:a.c,cb=mutedState?C.muted:b.c;
-  return `<text x="${Number(x).toFixed(1)}" y="${Number(y).toFixed(1)}" font-size="16" font-weight="700" text-anchor="${anchor}"><tspan fill="${ca}">${a.v}</tspan><tspan fill="${C.muted}"> / </tspan><tspan fill="${cb}">${b.v}</tspan></text>`;
-}
-
 // Inclusive threshold helpers (>= warn, >= crit) matching activeBandColor()
 function fluidColor(f,crit,warn=null){
   if(f<COLD_F)return C.blue;
@@ -262,7 +252,7 @@ function card(x,y,w,h,title,body,stroke=C.border,badgeText=null,badgeCol=C.muted
 }
 
 // Variant A: Solid horizontal zone bar with mutually exclusive Scale labels mode
-function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=0,minorStep=0,labelValues=[],limitInfo=null){
+function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=0,minorStep=0,labelValues=[]){
   if(missingState){
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${C.mutedTrack}" stroke="${C.border}" stroke-width="1"/>`;
   }
@@ -288,14 +278,7 @@ function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=
     const f=clamp((m.value-low)/(high-low),0,1),mx=x+w*f;
     out+=ln(mx.toFixed(1),y-4,mx.toFixed(1),y+h+4,m.color||C.white,2.4);
   }
-  if(slabels==="limits"&&limitInfo){
-    const mid=(limitInfo.warn+limitInfo.crit)/2;
-    const f=clamp((mid-low)/(high-low),0,1);
-    const mx=x+w*f;
-    const tx=clamp(mx,x+44,x+w-44);
-    out+=ln(mx.toFixed(1),y+h+4,mx.toFixed(1),y+h+10,C.muted,1.3);
-    out+=limitLabelText(tx,y+h+25,limitInfo,mutedState,"middle");
-  }else if(slabels==="major"&&labelValues.length){
+  if(slabels==="major"&&labelValues.length){
     for(const v of labelValues){
       const f=clamp((v-low)/(high-low),0,1);
       const lx=x+w*f;
@@ -310,7 +293,7 @@ function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=
 }
 
 // Variant B: Segmented bar with dense exact physical step (5°F / 5 PSI) & seam-aligned ticks
-function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=50,labelValues=[],limitInfo=null,segStep=5){
+function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=50,labelValues=[],segStep=5){
   if(missingState){
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${C.mutedTrack}" stroke="${C.border}" stroke-width="1"/>`;
   }
@@ -341,14 +324,7 @@ function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingS
     const f=clamp((m.value-low)/(high-low),0,1),mx=x+w*f;
     out+=ln(mx.toFixed(1),y-4,mx.toFixed(1),y+h+5,m.color||C.white,2.6);
   }
-  if(slabels==="limits"&&limitInfo){
-    const mid=(limitInfo.warn+limitInfo.crit)/2;
-    const f=clamp((mid-low)/(high-low),0,1);
-    const mx=x+w*f;
-    const tx=clamp(mx,x+44,x+w-44);
-    out+=ln(mx.toFixed(1),y+h+4,mx.toFixed(1),y+h+10,C.muted,1.3);
-    out+=limitLabelText(tx,y+h+25,limitInfo,mutedState,"middle");
-  }else if(slabels==="major"&&labelValues.length){
+  if(slabels==="major"&&labelValues.length){
     for(const v of labelValues){
       const f=clamp((v-low)/(high-low),0,1);
       const lx=x+w*f;
@@ -363,7 +339,7 @@ function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingS
 }
 
 // Variants C (arc-fill), D (arc-ptr chevron), E (arc-needle analog pivot below digits clear!)
-function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="fill",mutedState=false,missingState=false,majorStep=50,minorStep=25,labelValues=[],limitInfo=null){
+function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="fill",mutedState=false,missingState=false,majorStep=50,minorStep=25,labelValues=[]){
   const pt=(v,rad)=>{
     const f=clamp((v-low)/(high-low),0,1);
     const ang=Math.PI*(1-f); // left (PI) -> right (0)
@@ -411,14 +387,8 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
     const p1=pt(m.value,radius-sw/2-3),p2=pt(m.value,radius+sw/2+4);
     out+=ln(p1.x.toFixed(1),p1.y.toFixed(1),p2.x.toFixed(1),p2.y.toFixed(1),m.color||C.white,2.8);
   }
-  // Mutually exclusive Scale labels: Warn/Crit boundary vs Major ticks vs Endpoints
-  if(slabels==="limits"&&limitInfo){
-    const mid=(limitInfo.warn+limitInfo.crit)/2;
-    const p=pt(mid,radius+sw/2+(isNeedle?16:18));
-    const anchor=p.f<0.36?"end":p.f>0.64?"start":"middle";
-    const dy=p.f<0.12||p.f>0.88?5:4;
-    out+=limitLabelText(p.x,p.y+dy,limitInfo,mutedState,anchor);
-  }else if(slabels==="major"&&labelValues.length){
+  // Scale labels: Major ticks vs Endpoints
+  if(slabels==="major"&&labelValues.length){
     const labRad=radius+sw/2+(isNeedle?19:mode==="ptr"?18:19);
     for(const v of labelValues){
       const p=pt(v,labRad);
@@ -462,26 +432,24 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
 
 // Unified vital card renderer across all 5 gauge styles (A–E)
 function vitalCard(x,y,w,h,title,valText,unit,val,low,high,zones,marks,caption,col,opts={}){
-  const {stale=false,missing=false,majorStep=40,minorStep=20,labelValues=[],barLabels=null,segStep=0,limitInfo=null,altCaption=""}=opts;
+  const {stale=false,missing=false,majorStep=40,minorStep=20,labelValues=[],barLabels=null,segStep=0}=opts;
   const badge=statusBadgeFor(col,stale,missing);
   const stroke=badge?(badge.color===C.muted?C.border:badge.color):C.border;
-  // When Warn/Crit numbers sit on the scale boundary, avoid duplicating them below the card
-  const bottomText=(slabels==="limits"&&limitInfo)?altCaption:caption;
   const isArc=(gstyle==="arc-fill"||gstyle==="arc-ptr"||gstyle==="arc-needle");
   if(isArc){
     const cx=x+w/2;
     const mode=gstyle==="arc-needle"?"needle":gstyle==="arc-ptr"?"ptr":"fill";
     const rad=mode==="needle"?64:72;
     const cy=mode==="needle"?y+132:y+158;
-    const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,stale,missing,majorStep,minorStep,barLabels||labelValues,limitInfo)+
-      (bottomText?t(cx,y+h-14,bottomText,16,C.muted,500,"middle"):"");
+    const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,stale,missing,majorStep,minorStep,barLabels||labelValues)+
+      (caption?t(cx,y+h-14,caption,16,C.muted,500,"middle"):"");
     return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color);
   }
   const barInner=gstyle==="segmented"
-    ?segmentedBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,barLabels||labelValues,limitInfo,segStep)
-    :zoneBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,minorStep,barLabels||labelValues,limitInfo);
+    ?segmentedBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,barLabels||labelValues,segStep)
+    :zoneBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,minorStep,barLabels||labelValues);
   const body=readout(x+20,y+98,missing?"--":valText,unit,50,missing||stale?C.muted:col,missing)+barInner+
-    (bottomText?t(x+20,y+h-16,bottomText,16,C.muted,500):"");
+    (caption?t(x+20,y+h-16,caption,16,C.muted,500):"");
   return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color);
 }
 
@@ -579,20 +547,21 @@ function drawGPlot(cx,cy,radius,snap){
       s+=`<circle cx="${cx}" cy="${(cy+d).toFixed(1)}" r="${dr}" fill="${dc}"/>`;
       s+=`<circle cx="${cx}" cy="${(cy-d).toFixed(1)}" r="${dr}" fill="${dc}"/>`;
     }
-    // Subtle inner orientation cues consistent with Clean rings
-    s+=t(cx+7,cy-radius+18,"BRK",16,C.muted,600);
-    s+=t(cx+7,cy+radius-6,"ACC",16,C.muted,600);
-    // Porsche / AMG 4 cardinal peak readouts right outside perimeter
+    // All 4 directional labels + Porsche/AMG cardinal peak readouts cleanly outside the 1.5 g perimeter
     const stale=snap.staleKey==="lateral";
+    s+=t(cx,cy-radius-30,"BRK",16,C.muted,700,"middle");
     s+=t(cx,cy-radius-10,fmtG(snap.peaks.n),19,gColor(snap.peaks.n,stale),700,"middle");
-    s+=t(cx,cy+radius+22,fmtG(snap.peaks.s),19,gColor(snap.peaks.s,stale),700,"middle");
-    s+=t(cx-radius-12,cy+6,fmtG(snap.peaks.l),19,gColor(snap.peaks.l,stale),700,"end");
-    s+=t(cx+radius+12,cy+6,fmtG(snap.peaks.r),19,gColor(snap.peaks.r,stale),700,"start");
+    s+=t(cx,cy+radius+21,fmtG(snap.peaks.s),19,gColor(snap.peaks.s,stale),700,"middle");
+    s+=t(cx,cy+radius+39,"ACC",16,C.muted,700,"middle");
+    s+=t(cx-radius-12,cy-4,"L",16,C.muted,700,"end");
+    s+=t(cx-radius-12,cy+18,fmtG(snap.peaks.l),19,gColor(snap.peaks.l,stale),700,"end");
+    s+=t(cx+radius+12,cy-4,"R",16,C.muted,700,"start");
+    s+=t(cx+radius+12,cy+18,fmtG(snap.peaks.r),19,gColor(snap.peaks.r,stale),700,"start");
   }else{
     s+=ln(cx-radius,cy,cx+radius,cy,C.crosshair,1.2)+ln(cx,cy-radius,cx,cy+radius,C.crosshair,1.2);
-    s+=t(cx+7,cy-radius+18,"BRK",16,C.muted,700);
-    s+=t(cx+7,cy+radius-5,"ACC",16,C.muted,700);
-    s+=t(cx-radius-10,cy+5,"L",16,C.muted,700,"end")+t(cx+radius+10,cy+5,"R",16,C.muted,700);
+    s+=t(cx,cy-radius-10,"BRK",16,C.muted,700,"middle");
+    s+=t(cx,cy+radius+22,"ACC",16,C.muted,700,"middle");
+    s+=t(cx-radius-12,cy+5,"L",16,C.muted,700,"end")+t(cx+radius+12,cy+5,"R",16,C.muted,700,"start");
   }
   // Unified neutral diagonal ring labels (0.5 / 1.0 / 1.5 g) across both circular layouts
   rings.forEach(g=>{
@@ -687,7 +656,7 @@ function trackdayPage(snap){
     const bw=Math.max(66,gBadge.text.length*9.8+18);
     s+=r(484-bw-12,26,bw,25,C.badgeBg,gBadge.color,6)+t(484-bw/2-12,44,gBadge.text,16,gBadge.color,700,"middle");
   }
-  s+=drawGPlot(250,224,132,snap);
+  s+=drawGPlot(250,220,124,snap);
   s+=ln(34,394,466,394,C.border,1);
   s+=t(38,420,"LAT",16,C.muted,600)+t(38,448,gMiss?"--":fmtG(snap.g.lat)+"g",21,gMiss||gStale?C.muted:C.text,700);
   s+=t(250,420,"LONG",16,C.muted,600,"middle")+t(250,448,gMiss?"--":fmtG(snap.g.lon)+"g",21,gMiss||gStale?C.muted:C.text,700,"middle");
@@ -700,32 +669,30 @@ function trackdayPage(snap){
   const otCol=otMiss||otStale?C.muted:fluidColor(snap.oiltemp,OIL_CRIT_F,OIL_WARN_F);
   s+=vitalCard(c1,r1,cw,ch,"OIL TEMP",snap.oiltemp,"°F",snap.oiltemp,100,300,
     tempZones(OIL_CRIT_F,OIL_WARN_F),[{value:COLD_F,color:C.blue},{value:OIL_WARN_F,color:C.amber},{value:OIL_CRIT_F,color:C.red}],
-    "Warn 257° · Crit 275°F",otCol,{stale:otStale,missing:otMiss,majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300],limitInfo:{warn:OIL_WARN_F,crit:OIL_CRIT_F},altCaption:""});
+    "Warn 257° · Crit 275°F",otCol,{stale:otStale,missing:otMiss,majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
 
   const ctCol=fluidColor(snap.coolant,COOLANT_CRIT_F,COOLANT_WARN_F);
   s+=vitalCard(c2,r1,cw,ch,"COOLANT TEMP",snap.coolant,"°F",snap.coolant,100,300,
     tempZones(COOLANT_CRIT_F,COOLANT_WARN_F),[{value:COLD_F,color:C.blue},{value:COOLANT_WARN_F,color:C.amber},{value:COOLANT_CRIT_F,color:C.red}],
-    "Warn 239° · Crit 248°F",ctCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300],limitInfo:{warn:COOLANT_WARN_F,crit:COOLANT_CRIT_F},altCaption:""});
+    "Warn 239° · Crit 248°F",ctCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
 
   const ttCol=fluidColor(snap.transtemp,TRANS_CRIT_F,TRANS_WARN_F);
   s+=vitalCard(c1,r2,cw,ch,"TRANS TEMP",snap.transtemp,"°F",snap.transtemp,100,300,
     tempZones(TRANS_CRIT_F,TRANS_WARN_F),[{value:COLD_F,color:C.blue},{value:TRANS_WARN_F,color:C.amber},{value:TRANS_CRIT_F,color:C.red}],
-    "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300],limitInfo:{warn:TRANS_WARN_F,crit:TRANS_CRIT_F},altCaption:""});
+    "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
 
   const oilTempDegraded=otMiss||otStale;
   // Conservative fallback when oil temp is stale/missing: omit hot-oil -5 PSI reduction so floor stays protective
   const oilFForFloor=oilTempDegraded?150:snap.oiltemp;
   const floor=Math.max(OILP_FLOOR_PSI,oilPressureFloor(snap.rpm,oilFForFloor));
   const opCol=oilpColor(snap.oilp,snap.rpm,oilFForFloor);
-  const rpmStr=snap.rpm.toLocaleString("en-US");
   const opCap=oilTempDegraded?`Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} (est.)`:`Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} PSI`;
-  const opAlt=oilTempDegraded?`Est. @ ${rpmStr} RPM (no live oil T)`:`Dynamic @ ${rpmStr} RPM`;
   s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",snap.oilp,0,100,[
     {from:0,to:floor,fg:C.red,bg:C.redDim},
     {from:floor,to:floor+OILP_RESERVE_PSI,fg:C.amber,bg:C.amberDim},
     {from:floor+OILP_RESERVE_PSI,to:100,fg:C.green,bg:C.greenDim}
   ],[{value:floor,color:C.red},{value:floor+OILP_RESERVE_PSI,color:C.amber}],
-  opCap,opCol,{majorStep:20,minorStep:10,segStep:5,barLabels:[0,20,40,60,80,100],limitInfo:{warn:floor+OILP_RESERVE_PSI,crit:floor,critFirst:true},altCaption:opAlt});
+  opCap,opCol,{majorStep:20,minorStep:10,segStep:5,barLabels:[0,20,40,60,80,100]});
   return s;
 }
 
@@ -736,7 +703,7 @@ function render(){
   const gNames={solid:"SOLID BAR",segmented:"SEGMENTED",["arc-fill"]:"ARC FILL",["arc-ptr"]:"ARC CHEVRON",["arc-needle"]:"ANALOG NEEDLE"};
   const glNames={rings:"CLEAN RINGS",cardinal:"CARDINAL PEAKS",cross:"BAR CROSS"};
   const tNames={line:"LINE",dots:"DOTS",ribbon:"RIBBON",slice:"AREA SLICE"};
-  const lblName={off:"ENDPOINTS",major:"MAJOR ≥16 PX",limits:"WARN/CRIT"}[slabels]||"ENDPOINTS";
+  const lblName={off:"ENDPOINTS",major:"MAJOR ≥16 PX"}[slabels]||"ENDPOINTS";
   const gDesc=glayout==="cross"?`${glNames[glayout]} · AXIS PEAKS`:`${glNames[glayout]} · ${tNames[tracer]} (${persistence.toUpperCase()})`;
   document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Labels: ${lblName} · G: ${gDesc}`;
   const notes={
