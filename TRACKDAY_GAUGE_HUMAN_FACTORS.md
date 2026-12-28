@@ -115,6 +115,10 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
 
     ![Principle 16 — Bad vs Good exception-based status and typography](previews/principles/p16-exception-typography.svg)
 
+17. **Design Principle 17 — Do not duplicate primary instrument-cluster data on the centre screen.**
+    - **Source reasoning:** FAA HF-STD-001B **§5.6.1.1.1–5.6.1.1.2** (*simplicity, minimal information density*, p. 246), **§5.6.1.3.3** (*minimal visual competition*, p. 248), **§5.6.1.3.9** (*priority of displayed information*, p. 249), **Wickens & Carswell (1995, pp. 484–485)** (clutter & working-memory competition), and **NHTSA DOT HS 812 360** (keep secondary displays supplemental so glances stay brief). *(Note: FAA §5.6 has no separate clause naming instrument clusters specifically; the prohibition follows directly from minimal density & visual-competition criteria.)*
+    - **iDrive implementation:** Keep tachometer (`RPM`), speedometer (`SPEED`), and gear indicator (`PRND`/`D3`/`S1`) in the primary cluster straight ahead — dedicate the `8.8″ 1280 × 480` centre screen to supplemental vitals and G-load. Valid **exceptions** only: (a) **windshield HUD** shift cues (`Supra Performance HUD`, `Sport HUD`) where forward vision never drops to the cluster, and (b) **compact calculation context** (e.g., `Dynamic @ 5,980 RPM` inside Oil Pressure, or `WarmDeck`'s `2,500 RPM` warmup cap — not a peer hero dial).
+
 *(Cross-attributions of **FAA HF-STD-001B §5.6** to Principles 1–12: **P1** `§5.6.3.3.7.2` bars over pie/radial for magnitude, `§5.6.3.3.1.12` 7-to-5 o'clock dial rule; **P2** `§5.6.2.5.6.5–6` ANSI visual-angle sizing, `§5.6.2.11.4.11` attached units; **P3** `§5.6.1.3.17`, `§5.6.2.8.2`, `§5.6.3.3.6.2`; **P4** `§5.6.1.1.6`, `§5.6.3.3.1.18–20`; **P5** `§5.6.3.3.6.3`, `§5.6.3.3.6.5` centered zero on deviation bars, `§5.6.3.3.1.9`; **P6** `§5.6.6.2.1.5`, `§5.6.3.3.1.3`; **P7** `§5.6.6.1.4` functional color only, `§5.6.6.2.4.3` reserved meanings, `§5.6.6.2.7.3` ≤4 colors/screen; **P8** `§5.6.1.4.1–2`, `§5.6.3.1.2`; **P9** `§5.6.1.1.1–3`, `§5.6.1.3.3`, `§5.6.2.1.1`; **P10** `§5.6.1.1.8`, `§5.6.3.2.2.18` frozen indicator, `§5.6.3.3.3.6` projected/estimated coding; **P11–12** `§5.6.2.2.1` Exhibit 5.6.2.2.1 `>7:1` bright / `3:1–5:1` dark contrast, `§5.6.6.2.5.2` avoided color pairs, `§5.6.6.2.6.3` `≥100 ΔE Yu'v'`, `§5.6.6.3.2–3` ≤3 brightness levels at `2:1` steps.)*
 
 ### Character-height reference (MIL-STD-1472H §§5.17.18.2, 5.17.18.6)
@@ -252,9 +256,11 @@ project:
 
 - **Overview & layout:** **Good:** keeps one primary boost semicircle alongside
   RPM, oil pressure, key temperatures, and four-wheel pressures with clear
-  grouping and calm dark surfaces. **Bad:** skinny pedal indicators; bottom
-  navigation strip reduces usable height from `480 px`; no unified trackday
-  all-in-one page pairing G-load with the 4 critical vitals.
+  grouping and calm dark surfaces. **Bad:** includes `RPM` on the centre screen
+  even though the instrument cluster already shows it (acceptable only as a tiny
+  local oil-pressure floor cue, not a peer hero tile — Principle 17); skinny
+  pedal indicators; bottom navigation strip reduces usable height from `480 px`;
+  no unified trackday all-in-one page pairing G-load with the 4 critical vitals.
 - **Oil & Cooling:** **Good:** separates oil and cooling logically with large
   numbers and documented `value_limits.h` thresholds. **Bad:** static `"Min 22
   PSI"` text masks an RPM/temp-modeled floor; [`SIGNAL_SOURCE_CATALOG.md`](SIGNAL_SOURCE_CATALOG.md)
@@ -310,7 +316,9 @@ PRESSURE` bottom, `BOOST` top-left, `RPM` top-right) while giant pistons,
 turbo blades, and background gridlines add heavy clutter/target-distractor
 similarity; dim dark-red `7–8k` RPM segments and faint gridlines collapse in
 `5–45 klx` daylight (SAE J1757-1 §3.31); red rings highlight `24.6 PSI`,
-`C2`, and `MHD+ VALVE OPEN` identically (cue conflict). This is a published
+`C2`, and `MHD+ VALVE OPEN` identically (cue conflict); `RPM` and `7–8k`
+redline segments duplicate the primary instrument-cluster tachometer on the
+centre screen (Principle 17). This is a published
 1280 × 480 preview; the repository describes GR Deck as designed for the
 Supra's 8.8-inch widescreen. [Image source and project](https://github.com/TBK-Labs/gr-deck).
 
@@ -321,7 +329,8 @@ Supra's 8.8-inch widescreen. [Image source and project](https://github.com/TBK-L
 **Good:** textbook **high task proximity** (Wickens PCP) pairing `E85 2.2 gal`
 | `91 octane 0.8 gal` in one hero container with inputs directly underneath;
 thick white digits survive a real diagonal panel reflection (SAE J1757-1 glare
-resilience). **Bad:** medium-blue card background lowers contrast ratio (`CR`)
+resilience); **zero duplication of primary cluster basics** (RPM/speed/gear —
+Principle 17). **Bad:** medium-blue card background lowers contrast ratio (`CR`)
 relative to dark charcoal/black panels; `Target E50` sits *outside* the hero
 card; forecast `After fill E50` shares identical white styling with live
 measurements (`In tank 10.8 gal`, `Ethanol now E46`), blurring live vs
@@ -339,7 +348,8 @@ dimensional integrality). **Bad:** uses blue for *every* healthy metric
 (`92°C`, `104°C`, `193 PS`, `0.62 g`, `D3`), erasing cold-vs-operating
 meaning; dim gray scale labels (`50`, `130`, `1 g`, `2 g`, `P R N`) wash out
 under `5–10 klx` diffuse daylight (SAE J1757-1); red arcs carry no numeric
-`Warn`/`Critical` labels; duplicated max marker + text adds ink. The project
+`Warn`/`Critical` labels; duplicated max marker + text adds ink; displays `D3`
+/ `P R N`, duplicating the cluster gear-selection readout (Principle 17). The project
 says these previews are rendered by its asset-generation script, not
 photographs of a live display; the README says the NBT Evo version remains
 unverified in a car. [Preview source and provenance](https://github.com/MGD4096/Gauge-App-for-NBTEvo-and-EntryNav2).
@@ -403,7 +413,8 @@ and unlabelled (three rings without g-values, axis labels, or a tracer trail),
 and the four vital cards are bare numbers with no range bars or
 `Warn`/`Critical` cues. Five bottom knob buttons consume substantial vertical
 height on a 480 px display during driving; SupraLink keeps infrequent actions
-in Options menus instead.
+in Options menus instead. **`Engine RPM`** duplicates the primary cluster
+tachometer on the centre screen (Principle 17).
 
 ![iDriveDeck ShiftDeck](https://raw.githubusercontent.com/inotbarnacle/iDriveDeck/main/images/v0.7.20/shiftdeck.png)
 ![iDriveDeck LaunchDeck](https://raw.githubusercontent.com/inotbarnacle/iDriveDeck/main/images/v0.7.20/launchdeck.png)
@@ -414,7 +425,9 @@ ShiftDeck, and a bold centered `4.78` run result over compact history cards on
 LaunchDeck. **Bad:** ShiftDeck's cyan → indigo → dark-red tachometer uses
 blue/green hues differently from thermal pages and has low contrast in the
 unlit redline band; LaunchDeck omits the `s` unit on its hero number (`4.78`)
-even though `Previous 1–3` include `s`.
+even though `Previous 1–3` include `s`; ShiftDeck duplicates all three primary
+cluster basics (centered `RPM` + flanking speed and gear) on the centre screen
+(Principle 17).
 
 #### iDriveDeck real in-car photos (`source/entrynav/images/`)
 
@@ -441,7 +454,9 @@ Supra-exact capture). [Photo folder](https://github.com/inotbarnacle/iDriveDeck/
 - **`05_shiftdeck.jpg` (night).** **Good:** bold white digits are very legible
   in the dark; green → amber → red shift lights and clear red `7–8k` ticks beat
   the emulator's dim end zone. **Bad:** angled chrome lines add decoration
-  without data, and `SPEED` / `SHIFT AT` sit far apart at opposite edges.
+  without data, and `SPEED` / `SHIFT AT` sit far apart at opposite edges;
+`SPEED` and full `7–8k` RPM scale duplicate the primary instrument cluster on
+the centre console (Principle 17).
 - **`06_boostdeck_night.jpg` & `07_boostdeck_ambient.jpg` (night, amber theme).**
   **Good:** warm amber on black is easy on night vision, dark UI stays readable
   above bright cabin ambient lighting, and missing `AFR` shows `—`. **Bad:**
@@ -474,7 +489,9 @@ are linked rather than copied. [Project README and provenance](https://github.co
 - **`Shift`.** **Good:** strong hero hierarchy (`GEAR 3`, `SPEED 73 MPH`,
   `ENGINE 5260 RPM`), curved shift lights above, and a clean bottom bar with an
   amber lead-in segment. **Bad:** curved shift lights jump straight from green
-  to red without amber, and duplicate the bottom RPM bar.
+  to red without amber, duplicate the bottom RPM bar, and duplicate all three
+  primary cluster basics (`GEAR 3`, `SPEED 73 MPH`, `ENGINE 5260 RPM`) on the
+  centre screen (Principle 17).
 
 ![CalgonDD Drive G-Force](https://raw.githubusercontent.com/CalgonDD/Custom-ID6-Apps/main/docs/screenshots/drive-gforce.jpg)
 ![CalgonDD Drive Health](https://raw.githubusercontent.com/CalgonDD/Custom-ID6-Apps/main/docs/screenshots/drive-health.jpg)
@@ -531,9 +548,11 @@ LVGL for NBT Manager (`MPL-2.0` license; linked rather than copied).
   (e.g., `−6°` / `−12°`) and omits `Warn`/`Critical` ticks or color coding
   (e.g., amber/red as retard grows).
 - **`TRANSMISSION`.** **Good:** clear `GEAR S1` / `SPORT+`, front/rear split
-  bar, and top-down wheel-speed/slip layout. **Bad:** very dense for driving
-  (dyno curve + 4 speeds + 4 slips + 4 tire pressures + gear/mode/split/clutch/
-  temp/steering simultaneously), and `xDrive` panels don't apply to a RWD Supra.
+  bar, and top-down wheel-speed/slip layout. **Bad:** `GEAR S1` / `SPORT+`
+  duplicates primary cluster gear/mode status (Principle 17); very dense for
+  driving (dyno curve + 4 speeds + 4 slips + 4 tire pressures + gear/mode/split/
+  clutch/temp/steering simultaneously), and `xDrive` panels don't apply to a
+  RWD Supra.
 
 ### pondntw/id6-deck-mods — motorsport carbon theme (`MIT`)
 
@@ -548,7 +567,8 @@ linked rather than copied). [Project README](https://github.com/pondntw/id6-deck
   **Good:** tightens base `iDriveDeck` nicely — `SportDeck` upgrades bare
   vital numbers into aligned horizontal segmented bars with signed
   `LATERAL`/`LONGITUDINAL` readouts beside the G plot, and `WarmDeck` adds an
-  estimated warm-up timer (`3:40`) plus an RPM guide (`2500 RPM`). **Bad:**
+  estimated warm-up timer (`3:40`) plus an actionable `2500 RPM` warmup cap
+  guide (valid context, not a duplicated live tach — Principle 17). **Bad:**
   **severe color-semantics conflict** — painting every healthy bar, header, and
   accent stripe **bright orange-red** eliminates orange/red's ability to warn
   (`ENGINE OIL 48.0°C` cold and `COOLANT 91°C` warm share the exact same
@@ -578,7 +598,9 @@ G-meter with selectable themes (`介面樣式`), distinct from stock
   meaning; tiny `°C` units inside the rings nearly vanish in glare; 5 permanent
   bottom buttons consume ~20% of the 480 px height while driving; 6 bare
   secondary numbers have no bars, limits, or `Warn`/`Critical` cues; arcs omit
-  min/max endpoints and limit markers.
+  min/max endpoints and limit markers; includes `RPM 659 rpm` in the secondary
+  strip (redundant with cluster unless tied to an oil-pressure floor —
+  Principle 17).
 - **G-Meter (`G 值儀表`) — daylight, parked (`0.02 g`, `LIVE`).**
   *Live: Long `-0.00 g CDS`, Lat `-0.02 g CDS`, Combined `0.02 g`.*
   **Good:** strong match to our `05 · G Meter` design — labeled concentric
@@ -605,8 +627,10 @@ G-meter with selectable themes (`介面樣式`), distinct from stock
   appear user-selectable (`介面樣式`) rather than state-driven, so red and blue
   do not reliably encode `Cold` vs `Critical`; a tiny unlabelled red arc tick
   sits on the cold `25.8 °C` / `28.0 °C` blue gauges; red diagonal header
-  stripes and colored button borders add decorative chrome; same 5 permanent
-  bottom buttons and small bare-number strip as the daylight photo.
+  stripes and colored button borders add decorative chrome; promotes **`RPM 0
+  rpm` to a primary hero tile** alongside Coolant/Oil, duplicating the cluster
+  tachometer (Principle 17); same 5 permanent bottom buttons and small
+  bare-number strip as the daylight photo.
 
 ### jza80aaa/supra-live — GR Supra 1280 × 480 suite (`v0.8.6`)
 
@@ -642,7 +666,8 @@ checks, peaks, and USB logs stay uninterpolated (aligned with Principle 10).
   but no `Warn`/`Crit` markers or green operating range; dim transport dots,
   version string, hairline gridlines, and tiny `−10`/`−6.7` axis ticks fade in
   daylight glare (Principle 11); decorative red on the `DRIVE` tab and tach
-  needle collides with `CRITICAL` red (Principle 7).
+  needle collides with `CRITICAL` red (Principle 7); allocates a giant
+  centre-screen bezel to a duplicate cluster tachometer (Principle 17).
 - **`DRIVE B` (`graph.png`).** **Good:** textbook PCP alignment — 3 synced
   `−10 s .. 0 s` sparklines share time axes, target lines, and right-aligned
   `目標`/`差`/`PEAK` columns. **Bad:** **extreme data-table overload
@@ -658,7 +683,8 @@ checks, peaks, and USB logs stay uninterpolated (aligned with Principle 10).
   `INTAKE` in tiny bare text with **no range bars or limits**; redundant analog
   + digital + `PEAK` duplication across both dials; the `BOOST` needle
   directly covers its own `1.0` scale label (overlap confusion, Principle 9);
-  red needles + red `DRIVE` tab mimic warning color (Principle 7).
+  red needles + red `DRIVE` tab mimic warning color (Principle 7); dedicates
+  a giant bezel dial to a duplicate cluster tachometer (`RPM` ×3 — Principle 17).
 - **`DRIVE D` (`chrono.png`).** **Good:** explicitly labels **`OIL PRESS 3.20
   bar abs`** (corroborating our `DME 4436` abs-vs-gauge caveat!). **Bad:**
   **worst-in-set clutter & target-distractor similarity (Principles 1, 2, 7, 9,
@@ -765,24 +791,24 @@ manual PDFs are **not** copied into this repository.
 
 Cross-checked against **Liu & Shen (2025)**, **NHTSA DOT HS 812 360**,
 **MIL-STD-1472H**, **Wickens & Carswell (1995)**, and **SAE J1757-1 (2021)**.
-Use this matrix alongside the **12 Design principles** at the top when
+Use this matrix alongside the **17 Design principles** at the top when
 iterating on [`previews/trackday-gauges.html`](previews/trackday-gauges.html).
 
 | Sample set (provenance) | Good (principles met) | Bad (principles violated) |
 | --- | --- | --- |
-| **kchan438/supralink** (5-page A90 suite) | Best `DME`/`CDS` signal catalog; calm dark cards; shared-zero `C1–C6` alignment; honest knock-retard note | Static `Min 22 PSI` & `4436` abs/gauge gap; `°KW` unit; duplicate G bars; skinny pedals; bottom nav steals height |
-| **Supra Performance HUD** (paired receiver sim, HUD) | Dark background `10:1` balance; emergent RPM/PSI symmetry on `[3]` | Tight `RPM`/`HP`/`PSI`/`TQ` crowding; decorative orange mimics alerts |
-| **GR Deck** (1280×480 preview) | Functional grouping; aligned `C1–C6` pistons (emergent feature) | High IAC & schematic clutter; dark-red RPM collapses in sun; red cue conflict |
-| **FuelDeck** (real garage photo) | High task proximity (`E85`/`91`); bold digits resist glare | Medium-blue card drops `CR`; `Target` detached; forecast styled like live |
-| **IDRIVE GAUGE APP** (rendered preview) | Exemplary thermal pairing + separate G plot with labeled `1/2 g` rings | All-blue erases cold vs op; dim gray labels wash out; unlabelled red arcs |
-| **Sport HUD** (BMW F30 HUD sim) | Aligned `OIL`/`COOLANT` bars; `-- °C` unavailable state | Normal bars filled red (Stroop conflict); bright scale remains on `-- °C` |
-| **iDriveDeck emu** (`v0.7.20`, sim) | Bar vs circular A/B proves bars preserve digit size; `WarmDeck` target ticks | Uniform teal hides vitals; no limit ticks; 5 bottom buttons eat height |
-| **iDriveDeck real photos** (BMW EntryNav2) | `—` unavailable dash; crisp night digits; clear night shift lights | Thin fonts wash out in glare (`01`); amber-everywhere kills `Warn` (`06`/`07`) |
-| **CalgonDD/Custom-ID6-Apps** (2 cars + previews) | Selective amber on calm white `Boost`; clear `Tyres` bar colors; honest `G` note | `"OK"` banner over amber tiles; green wheel icons on hot/cold tires; red `G` plot |
-| **NBTFoundry/nf-gauges** (test build, not on-car) | Calmest contrast; `• DME 24 HZ` pill; B58-correct top-zero negative retard bars | Zero chromaticity jump (`Δu'v' = 0`) on white bars; ~260° arcs; omitted units/endpoints |
-| **pondntw/id6-deck-mods** (rendered preview) | Upgrades vitals to bars; adds `LAT`/`LONG`, warmup timer, RPM guide | Bright orange-red on all healthy items destroys `Warn`/`Crit`; dim red headers |
-| **SupraMKV `#71`** (real A90 GR Supra 8.8″ photos) | Bold hero digits survive sun; labeled G rings + `CDS` source; `--` key-off | Decorative red/blue skins break visual momentum; tiny `°C` units; `-0.00 g`; `1.0 bar @ 0 rpm` caveat |
-| **jza80aaa/supra-live** (`v0.8.6`, PC sim) | Source pill (`MOST`); target+delta sparklines; raw-only alerts/logs; `bar abs` label | Severe clutter across `DRIVE A–D` (bezels, spinning gears/pistons, 18–25+ elements); alert leaves tile white; red normal boost collides with `CRITICAL`; 6+ hues; `1.0` overlapped |
+| **kchan438/supralink** (5-page A90 suite) | Best `DME`/`CDS` signal catalog; calm dark cards; shared-zero `C1–C6` alignment; honest knock-retard note | Static `Min 22 PSI` & `4436` abs/gauge gap; `°KW` unit; duplicate G bars; skinny pedals; bottom nav steals height; `Overview` duplicates cluster `RPM` |
+| **Supra Performance HUD** (paired receiver sim, HUD) | Dark background `10:1` balance; emergent RPM/PSI symmetry on `[3]`; valid HUD exception | Tight `RPM`/`HP`/`PSI`/`TQ` crowding; decorative orange mimics alerts |
+| **GR Deck** (1280×480 preview) | Functional grouping; aligned `C1–C6` pistons (emergent feature) | High IAC & schematic clutter; dark-red RPM collapses in sun; red cue conflict; duplicates cluster `RPM` |
+| **FuelDeck** (real garage photo) | High task proximity (`E85`/`91`); bold digits resist glare; zero cluster duplication | Medium-blue card drops `CR`; `Target` detached; forecast styled like live |
+| **IDRIVE GAUGE APP** (rendered preview) | Exemplary thermal pairing + separate G plot with labeled `1/2 g` rings | All-blue erases cold vs op; dim gray labels wash out; unlabelled red arcs; duplicates cluster `D3`/`PRND` |
+| **Sport HUD** (BMW F30 HUD sim) | Aligned `OIL`/`COOLANT` bars; `-- °C` unavailable state; valid HUD rev-band exception | Normal bars filled red (Stroop conflict); bright scale remains on `-- °C` |
+| **iDriveDeck emu** (`v0.7.20`, sim) | Bar vs circular A/B proves bars preserve digit size; `WarmDeck` target ticks | Uniform teal hides vitals; no limit ticks; 5 bottom buttons eat height; `SportDeck`/`ShiftDeck` duplicate cluster `RPM`/`speed`/`gear` |
+| **iDriveDeck real photos** (BMW EntryNav2) | `—` unavailable dash; crisp night digits; clear night shift lights | Thin fonts wash out in glare (`01`); amber-everywhere kills `Warn` (`06`/`07`); `05` duplicates cluster `speed`/`RPM` |
+| **CalgonDD/Custom-ID6-Apps** (2 cars + previews) | Selective amber on calm white `Boost`; clear `Tyres` bar colors; honest `G` note | `"OK"` banner over amber tiles; green wheel icons on hot/cold tires; red `G` plot; `Shift` duplicates cluster `gear`/`speed`/`RPM` |
+| **NBTFoundry/nf-gauges** (test build, not on-car) | Calmest contrast; `• DME 24 HZ` pill; B58-correct top-zero negative retard bars | Zero chromaticity jump (`Δu'v' = 0`) on white bars; ~260° arcs; omitted units/endpoints; duplicates cluster `gear`/`mode` |
+| **pondntw/id6-deck-mods** (rendered preview) | Upgrades vitals to bars; adds `LAT`/`LONG`, warmup timer, actionable `2500 RPM` cap | Bright orange-red on all healthy items destroys `Warn`/`Crit`; dim red headers |
+| **SupraMKV `#71`** (real A90 GR Supra 8.8″ photos) | Bold hero digits survive sun; labeled G rings + `CDS` source; `--` key-off | Decorative red/blue skins break visual momentum; tiny `°C` units; `-0.00 g`; `1.0 bar @ 0 rpm` caveat; duplicates cluster `RPM` (hero on key-off) |
+| **jza80aaa/supra-live** (`v0.8.6`, PC sim) | Source pill (`MOST`); target+delta sparklines; raw-only alerts/logs; `bar abs` label | Severe clutter across `DRIVE A–D` (bezels, spinning gears/pistons, 18–25+ elements); alert leaves tile white; red normal boost collides with `CRITICAL`; 6+ hues; `1.0` overlapped; duplicates cluster `RPM` (giant dial ×3) |
 | **Mercedes-AMG G-meter** (OEM ref, text-only) | 4 bold cardinal N/E/S/W numbers; diagonal `0.5/1.0/1.5` ring labels | Checkered-flag texture clutter; dense crosshair tick hashes |
 | **Porsche 718 *Maximum G-Force*** (OEM ref, text-only) | Ultra-minimal ring + sparse dotted crosshairs + 4 bold cardinal peaks | Bright red full-width `Reset` bar mimics `CRITICAL` hue |
 | **Dual-axis bar cross** (Ferrari-style OEM ref, text-only) | Clear single-axis magnitude per orthogonal arm (`0–0.5–1`) | Loses 2D friction-circle vector integrality; glossy glare dome; orange `0.5` ticks |
