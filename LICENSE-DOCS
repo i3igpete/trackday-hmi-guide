@@ -1,0 +1,17 @@
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+SPDX-License-Identifier: CC-BY-SA-4.0
+
+Applies to documentation and diagram files in this repository (*.md and
+previews/principles/*.svg). Code and data token files (previews/trackday-gauges.html,
+tokens.json) are licensed under the MIT License in LICENSE-CODE.
+
+Summary:
+You are free to share and adapt this material for any purpose, even commercially,
+under the following terms:
+- Attribution — Give appropriate credit, provide a link to the license, and
+  indicate if changes were made.
+- ShareAlike — If you remix, transform, or build upon the material, you must
+  distribute your contributions under the same license as the original.
+
+Human-readable summary: https://creativecommons.org/licenses/by-sa/4.0/
+Full legal code:        https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt
