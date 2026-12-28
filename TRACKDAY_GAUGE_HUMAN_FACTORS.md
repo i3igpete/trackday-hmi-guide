@@ -2,7 +2,7 @@
 
 This document turns the available human-factors evidence into design guidance
 for an evidence-backed `1280 × 480` all-in-one Trackday telemetry layout
-(informed by SupraLink's signal catalog and 12 aftermarket + 5 OEM reference
+(informed by SupraLink's signal catalog and 12 aftermarket + 7 OEM reference
 reviews). It accompanies the [interactive Trackday mockup](previews/trackday-gauges.html)
 (live preview: https://i3igpete.github.io/trackday-hmi-guide/previews/trackday-gauges.html).
 The mockups are design studies, not production artwork, a safety certification,
@@ -824,8 +824,30 @@ manual PDFs are **not** copied into this repository.
     GT-R manual's `284°F (140°C)` transmission red zone (p. 10-11, drivable to
     `295°F / 146°C` before oil replacement) is **platform-specific**; keep the
     Supra ZF 8HP51 `230°F Warn / 248°F Crit` limits unchanged.
+- **Ford Mustang (`Auxiliary Gauges`, S650)**
+  - **Good:** explicit cardinal labels (`Brake` / `Acceleration` / `Lat. G`)
+    paired with bold peak readouts (`1.25`, `0.75`, `1.02`, `1.07`); compact
+    top-down car icon immediately grounds orientation; plain text `Reset`
+    avoids decorative red.
+  - **Bad:** elongated hexagonal frame stretches the horizontal axis wider than
+    vertical, distorting perceived vector magnitude and angle (violates
+    **Principle 5** circular isotropy); orange tick marks mimic `Warn` hue
+    (Principle 7); glossy screen + dust wash out the faint polygon outline
+    (Principle 11); no ring numbers.
+- **Chevrolet Corvette C8 (`G-Force`)**
+  - **Good:** true circular isotropic scale with **four bold cardinal peak
+    readouts** (`1.33`, `1.43`, `1.22`, `1.12`) AND a continuous radial peak
+    envelope showing combined grip asymmetry at every angle; calm cyan-blue
+    avoids decorative red/amber (Principle 7).
+  - **Bad:** adjacent ~270° circular `Power` / `Torque` dials waste space and
+    shrink `0 / 495 / 470` endpoints (Principles 1 & 2); blue ambient wallpaper
+    behind the plot lowers daylight contrast (Principle 11); **permanent
+    session-total ring** locks in the biggest curb/bump until manually reset
+    instead of decaying to reflect recent corners. *Design rule adopted:* offer
+    a **decaying area slice** tied to the `Persistence` window (`0.5–12 s`) so
+    drivers get C8-style radial feedback without permanent bump saturation.
 
-### Consolidated Good / Bad comparison matrix (Pass 2 — 12 aftermarket + 5 OEM sets)
+### Consolidated Good / Bad comparison matrix (Pass 2 — 12 aftermarket + 7 OEM sets)
 
 Cross-checked against **Liu & Shen (2025)**, **NHTSA DOT HS 812 360**,
 **MIL-STD-1472H**, **Wickens & Carswell (1995)**, and **SAE J1757-1 (2021)**.
@@ -851,6 +873,8 @@ iterating on [`previews/trackday-gauges.html`](previews/trackday-gauges.html).
 | **Dual-axis bar cross** (Ferrari-style OEM ref, text-only) | Clear single-axis magnitude per orthogonal arm (`0–0.5–1`) | Loses 2D friction-circle vector integrality; glossy glare dome; orange `0.5` ticks |
 | **Koenigsegg G-Force** (OEM ref, text-only) | Large clean minimal 3-ring radar plot + clear cardinal symmetry | 4 extra circular corner dials waste 480 px strip height & duplicate plot |
 | **Nissan GT-R R35 MFD** (`Custom View 4` + manual) | Consistent 180° arcs, unobstructed center digits; slope-bias & VDC/ABS manual notes | Dense 6-number crowns shrink labels below 15 px; 20 s "falling rain" splits axes (coaching-only) |
+| **Ford Mustang** (`Auxiliary Gauges`, OEM ref, text-only) | Explicit `Brake`/`Accel`/`Lat. G` labels + bold peaks; car icon; quiet `Reset` | Non-circular hex distorts 2D isotropy; orange ticks mimic `Warn`; glare-prone dim outline |
+| **Chevrolet Corvette C8** (`G-Force`, OEM ref, text-only) | True circle + 4 cardinal peaks + continuous radial envelope; calm blue palette | Permanent session-total ring saturates on curb bumps; ambient wallpaper lowers glare contrast |
 
 ### Practical takeaways from the examples
 
