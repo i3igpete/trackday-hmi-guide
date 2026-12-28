@@ -338,11 +338,12 @@ function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingS
   return out;
 }
 
-// Variants C (arc-fill), D (arc-ptr chevron), E (arc-needle analog pivot below digits clear!)
+// Variants C (arc-fill), D (arc-ptr chevron), E (arc-needle): wide 140° motorsport sweep (160° -> 20°)
 function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="fill",mutedState=false,missingState=false,majorStep=50,minorStep=25,labelValues=[]){
+  const startDeg=160,sweepDeg=140;
   const pt=(v,rad)=>{
     const f=clamp((v-low)/(high-low),0,1);
-    const ang=Math.PI*(1-f); // left (PI) -> right (0)
+    const ang=(startDeg-sweepDeg*f)*Math.PI/180; // left (160°) -> top (90°) -> right (20°)
     return{x:cx+rad*Math.cos(ang),y:cy-rad*Math.sin(ang),ang,f};
   };
   const arcPath=(v1,v2,rad)=>{
@@ -351,10 +352,10 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
   };
   let out="";
   const isNeedle=mode==="needle";
-  const sw=mode==="fill"?14:mode==="ptr"?12:10;
+  const sw=mode==="fill"?16:mode==="ptr"?14:12;
   if(missingState){
     out+=`<path d="${arcPath(low,high,radius)}" fill="none" stroke="${C.mutedTrack}" stroke-width="${sw}" stroke-linecap="butt"/>`;
-    out+=t(cx,isNeedle?cy+43:cy-10,"--",36,C.muted,700,"middle");
+    out+=t(cx,isNeedle?cy-34:cy-48,"--",44,C.muted,700,"middle");
     return out;
   }
   // Background semantic zones along arc
@@ -397,14 +398,15 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
       out+=t(p.x.toFixed(1),(p.y+dy).toFixed(1),String(v),16,C.muted,500,anchor);
     }
   }else{
-    out+=t(cx-radius-12,cy+5,String(low),16,C.muted,500,"end");
-    out+=t(cx+radius+12,cy+5,String(high),16,C.muted,500,"start");
+    const pL=pt(low,radius),pR=pt(high,radius);
+    out+=t((pL.x-12).toFixed(1),(pL.y+5).toFixed(1),String(low),16,C.muted,500,"end");
+    out+=t((pR.x+12).toFixed(1),(pR.y+5).toFixed(1),String(high),16,C.muted,500,"start");
   }
   // Variant D: bold inner-rim white chevron pointing outward into the band (clear of outer numbers!)
   if(mode==="ptr"){
-    const tip=pt(val,radius+2);
-    const backRad=radius-17;
-    const spread=0.135;
+    const tip=pt(val,radius+3);
+    const backRad=radius-19;
+    const spread=0.105;
     const backL={x:cx+backRad*Math.cos(tip.ang+spread),y:cy-backRad*Math.sin(tip.ang+spread)};
     const backR={x:cx+backRad*Math.cos(tip.ang-spread),y:cy-backRad*Math.sin(tip.ang-spread)};
     const notch={x:cx+(backRad+4)*Math.cos(tip.ang),y:cy-(backRad+4)*Math.sin(tip.ang)};
@@ -412,21 +414,20 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
   }
   // Variant E: crisp rectangular orange analog needle with heavier dark halo + minimal flat pivot pin
   if(isNeedle){
-    const angDeg=(pt(val,radius).ang*180/Math.PI); // 180 (left) -> 0 (right)
+    const angDeg=(pt(val,radius).ang*180/Math.PI); // 160 (left) -> 20 (right)
     const needleCol=mutedState?C.muted:C.needle;
-    out+=`<line x1="${cx-radius+sw/2+2}" y1="${cy}" x2="${cx+radius-sw/2-2}" y2="${cy}" stroke="${C.border}" stroke-width="1"/>`;
     out+=`<g transform="translate(${cx},${cy}) rotate(${(-angDeg).toFixed(2)})">`;
-    out+=`<rect x="-8" y="-2.9" width="${radius+9}" height="5.8" rx="1.8" fill="${needleCol}" stroke="${C.bg}" stroke-width="2.0"/>`;
+    out+=`<rect x="-6" y="-2.9" width="${radius+8}" height="5.8" rx="1.8" fill="${needleCol}" stroke="${C.bg}" stroke-width="2.0"/>`;
     out+=`</g>`;
     out+=`<circle cx="${cx}" cy="${cy}" r="4.2" fill="#182730" stroke="${C.bg}" stroke-width="1"/>`;
-    // Digital readout sits safely below pivot using <tspan> (no fragile font-width heuristics)
+    // Digital readout sits centered inside the wide arc with panel halo so needle remains legible behind it
     const uSpan=unit?`<tspan dx="6" fill="${C.muted}" font-size="19" font-weight="600">${esc(unit)}</tspan>`:"";
-    out+=`<text x="${cx}" y="${cy+46}" fill="${mutedState?C.muted:col}" font-size="40" font-weight="700" text-anchor="middle">${esc(valText)}${uSpan}</text>`;
+    out+=`<text x="${cx}" y="${cy-34}" fill="${mutedState?C.muted:col}" font-size="40" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="${C.panel}" stroke-width="8" stroke-linejoin="round">${esc(valText)}${uSpan}</text>`;
     return out;
   }
-  // Variants C & D: centered hero digits inside unobstructed arc
-  out+=t(cx,cy-14,valText,42,mutedState?C.muted:col,700,"middle");
-  if(unit)out+=t(cx,cy+10,unit,19,C.muted,600,"middle");
+  // Variants C & D: larger centered hero digits inside unobstructed wide 140° arc
+  out+=t(cx,cy-48,valText,48,mutedState?C.muted:col,700,"middle");
+  if(unit)out+=t(cx,cy-24,unit,19,C.muted,600,"middle");
   return out;
 }
 
@@ -439,8 +440,8 @@ function vitalCard(x,y,w,h,title,valText,unit,val,low,high,zones,marks,caption,c
   if(isArc){
     const cx=x+w/2;
     const mode=gstyle==="arc-needle"?"needle":gstyle==="arc-ptr"?"ptr":"fill";
-    const rad=mode==="needle"?64:72;
-    const cy=mode==="needle"?y+132:y+158;
+    const rad=mode==="needle"?108:122;
+    const cy=mode==="needle"?y+180:y+204;
     const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,stale,missing,majorStep,minorStep,barLabels||labelValues)+
       (caption?t(cx,y+h-14,caption,16,C.muted,500,"middle"):"");
     return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color);
