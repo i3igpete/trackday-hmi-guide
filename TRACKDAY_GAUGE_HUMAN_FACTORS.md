@@ -1,11 +1,12 @@
 # Trackday gauge readability: design guidance and concepts
 
 This document turns the available human-factors evidence into design guidance
-for SupraLink's five standard dashboard pages plus an experimental sixth
-all-in-one Trackday page concept. It accompanies the
-[interactive 1280 × 480 concept deck](previews/trackday-gauges.html). The
-mockups are design studies, not production artwork, a safety certification, or
-evidence of on-car validation.
+for an evidence-backed `1280 × 480` all-in-one Trackday telemetry layout
+(informed by SupraLink's signal catalog and 12 aftermarket + 5 OEM reference
+reviews). It accompanies the [interactive Trackday mockup](previews/trackday-gauges.html)
+(live preview: https://i3igpete.github.io/trackday-hmi-guide/previews/trackday-gauges.html).
+The mockups are design studies, not production artwork, a safety certification,
+or evidence of on-car validation.
 
 ## Design principles (quick reference for agents)
 
@@ -768,12 +769,68 @@ checks, peaks, and USB logs stay uninterpolated (aligned with Principle 10).
   + 4×6 numeric table + 8-item bottom part strip + top chrome bar remain dense
   even for parked diagnostics; uses `°KW` instead of `°CA` (Principle 5).
 
-### Consolidated Good / Bad comparison matrix (Pass 2 — all 12 sample sets)
+### Commercial OEM G-meter & multifunction gauge references (text-only)
+
+User-supplied commercial photographs and owner's-manual pages reviewed for
+G-meter layouts and scale-label ergonomics. Third-party images and copyrighted
+manual PDFs are **not** copied into this repository.
+
+- **Mercedes-AMG G-meter**
+  - **Good:** four bold cardinal peak/live numbers directly outside the N/E/S/W
+    perimeter endpoints (`0.01`, `0.00`, `0.00`, `0.00 [g]`); diagonal ring
+    labels (`0.5`, `1.0`, `1.5`) at ~45° keep the horizontal and vertical axes
+    clear of text collisions.
+  - **Bad:** checkered-flag background adds distracting visual texture behind
+    the rings (Principle 9); dense minor tick hash marks along both crosshairs
+    add noise for quick mid-corner glances.
+- **Porsche 718 *Maximum G-Force***
+  - **Good:** ultra-minimal single-circle plot using **sparse dotted crosshair
+    markers** instead of heavy solid lines; four bold cardinal peak numbers
+    (`1.07` top, `1.25` left, `1.27` right, `0.72` bottom) read immediately
+    without extra side cards (Principles 3, 4, 9).
+  - **Bad:** full-width bright red `Reset` bar sits directly beneath the plot,
+    introducing decorative red that competes with `CRITICAL` states
+    (Principle 7).
+- **Dual-axis segmented bar cross (Ferrari-style `G FORCE`, `0–0.5–1`)**
+  - **Good:** high single-axis legibility along four orthogonal segmented arms;
+    simple for judging longitudinal or lateral magnitude independently.
+  - **Bad:** removes circular friction-circle rings, sacrificing **2D vector
+    integrality** (combined grip magnitude and angle are harder to judge at a
+    glance than a single point in a circle; Principle 5 / Wickens PCP); glossy
+    dome overlay invites glare (Principle 11); orange `0.5` ticks mimic `Warn`
+    hue (Principle 7).
+- **Koenigsegg G-Force**
+  - **Good:** large, high-contrast minimal 3-ring radar plot with clean spatial
+    mapping across `ACCELERATION`, `DECELERATION`, `LEFT`, and `RIGHT`.
+  - **Bad:** four redundant circular corner dials duplicate what compact
+    cardinal numbers around the circle already convey, consuming excessive area
+    on a `1280 × 480` wide strip (Principles 1, 9).
+- **Nissan GT-R R35 MFD `Custom View 4` & *2013 Owner's Manual* (Section 10)**
+  - **Good:** consistent 180° semicircles with outer major/minor ticks,
+    unobstructed centered hero digits (`156`, `116`, `131`), and clear orange/red
+    end-band tick hints; manual pp. 10-15 and 10-21 document road-slope zero
+    bias when stopped and a far-left VDC/ABS activation marker on large panels.
+  - **Bad:** dense 6-number outer crowns (`150, 180, 210, 240, 270, 300`) shrink
+    scale labels below **MIL-STD-1472H** minimums (`13 px` @ 700 mm / `15 px` @
+    800 mm on an 8.8″ panel; Principle 2) and crowd compact cards. *Design rule
+    adopted:* offer scale numbers only as an **optional toggle**, sparse (3–4
+    logical values max), `≥16 px` nominal height, placed **outside** the arc or
+    **below** the bar.
+  - **Falling-rain 20 s timeline note (`Cornering G`, pp. 10-14, 10-21; `Accel` /
+    `Braking`, pp. 10-18 to 10-19):** scrolling history plots are useful for
+    post-corner smoothness coaching or passenger review, **not** quick
+    mid-session trackday glances — they split axes across separate timelines and
+    hide instantaneous combined grip (Principles 3, 5, 9). Note also that the
+    GT-R manual's `284°F (140°C)` transmission red zone (p. 10-11, drivable to
+    `295°F / 146°C` before oil replacement) is **platform-specific**; keep the
+    Supra ZF 8HP51 `230°F Warn / 248°F Crit` limits unchanged.
+
+### Consolidated Good / Bad comparison matrix (Pass 2 — 12 aftermarket + 5 OEM sets)
 
 Cross-checked against **Liu & Shen (2025)**, **NHTSA DOT HS 812 360**,
 **MIL-STD-1472H**, **Wickens & Carswell (1995)**, and **SAE J1757-1 (2021)**.
-Use this matrix alongside the **12 Design principles** at the top before
-revising `docs/previews/trackday-gauges.html`.
+Use this matrix alongside the **12 Design principles** at the top when
+iterating on [`previews/trackday-gauges.html`](previews/trackday-gauges.html).
 
 | Sample set (provenance) | Good (principles met) | Bad (principles violated) |
 | --- | --- | --- |
@@ -789,6 +846,11 @@ revising `docs/previews/trackday-gauges.html`.
 | **pondntw/id6-deck-mods** (rendered preview) | Upgrades vitals to bars; adds `LAT`/`LONG`, warmup timer, RPM guide | Bright orange-red on all healthy items destroys `Warn`/`Crit`; dim red headers |
 | **SupraMKV `#71`** (real A90 GR Supra 8.8″ photos) | Bold hero digits survive sun; labeled G rings + `CDS` source; `--` key-off | Decorative red/blue skins break visual momentum; tiny `°C` units; `-0.00 g`; `1.0 bar @ 0 rpm` caveat |
 | **jza80aaa/supra-live** (`v0.8.6`, PC sim) | Source pill (`MOST`); target+delta sparklines; raw-only alerts/logs; `bar abs` label | Severe clutter across `DRIVE A–D` (bezels, spinning gears/pistons, 18–25+ elements); alert leaves tile white; red normal boost collides with `CRITICAL`; 6+ hues; `1.0` overlapped |
+| **Mercedes-AMG G-meter** (OEM ref, text-only) | 4 bold cardinal N/E/S/W numbers; diagonal `0.5/1.0/1.5` ring labels | Checkered-flag texture clutter; dense crosshair tick hashes |
+| **Porsche 718 *Maximum G-Force*** (OEM ref, text-only) | Ultra-minimal ring + sparse dotted crosshairs + 4 bold cardinal peaks | Bright red full-width `Reset` bar mimics `CRITICAL` hue |
+| **Dual-axis bar cross** (Ferrari-style OEM ref, text-only) | Clear single-axis magnitude per orthogonal arm (`0–0.5–1`) | Loses 2D friction-circle vector integrality; glossy glare dome; orange `0.5` ticks |
+| **Koenigsegg G-Force** (OEM ref, text-only) | Large clean minimal 3-ring radar plot + clear cardinal symmetry | 4 extra circular corner dials waste 480 px strip height & duplicate plot |
+| **Nissan GT-R R35 MFD** (`Custom View 4` + manual) | Consistent 180° arcs, unobstructed center digits; slope-bias & VDC/ABS manual notes | Dense 6-number crowns shrink labels below 15 px; 20 s "falling rain" splits axes (coaching-only) |
 
 ### Practical takeaways from the examples
 
