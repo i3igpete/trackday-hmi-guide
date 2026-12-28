@@ -27,7 +27,7 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
 
 3. **Design Principle 3 — Group integrated signals tightly; separate independent tasks.**
    - **Source reasoning:** Wickens & Carswell (1995) Proximity Compatibility Principle (PCP, pp. 473–476, 491): high display proximity helps *Boolean* ("are all vitals safe?") and *computational* (`Coolant − Radiator ΔT`, `Oil Pressure` vs floor) integration; low display proximity protects independent reading.
-   - **iDrive implementation:** On `06 · Trackday`, group the 4 critical vitals (`Oil Temp`, `Coolant Temp`, `Trans Temp`, `Oil Pressure` / `Diff Temp`) in one uniform 2×2 grid. Keep the **G-meter coaching plot** clearly separated on the left with a distinct shape and non-alert color scale.
+   - **iDrive implementation:** On the standalone **Trackday all-in-one** concept, group the 4 critical vitals (`Oil Temp`, `Coolant Temp`, `Trans Temp`, `Oil Pressure`) in one uniform 2×2 grid. Keep the **G-meter coaching plot** clearly separated on the left with a distinct shape and non-alert color scale.
 
    ![Principle 3 — Bad vs Good task proximity](previews/principles/p03-proximity.svg)
 
@@ -39,7 +39,7 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
 
 5. **Design Principle 5 — Use emergent features and dimensional integrality only when mapped to task meaning.**
    - **Source reasoning:** Wickens & Carswell (1995, pp. 480–482, 485–486): homogeneous aligned codes produce perceptual *alignment/symmetry* outliers automatically; a 2D `x,y` point speeds combined reading while exact axis numbers protect focused checks (Goettl et al., 1991).
-   - **iDrive implementation:** On `04 · Ignition`, align all 6 cylinder bars on identical scales around one shared zero (`°CA`, never `°KW`). On `05 · G Meter` & `06 · Trackday`, keep the single 2D acceleration-vector plot (`0.5 / 1.0 / 1.5 / 2.0 g` rings + `L`/`R`/`+g`/`−g` labels + optional tracer persistence) paired with signed `LAT`, `LONG`, and derived `TOTAL` readouts (clamp `-0.00` → `0.00`).
+   - **iDrive implementation:** On `04 · Ignition`, align all 6 cylinder bars on identical scales around one shared zero (`°CA`, never `°KW`). On the **Trackday all-in-one** G-meter, keep the single 2D acceleration-vector plot (`0.5 / 1.0 / 1.5 g` neutral rings + `BRK`/`ACC`/`L`/`R` labels outside the perimeter + optional tracer persistence) paired with signed `LAT`, `LONG`, and derived `TOTAL` readouts (clamp `-0.00` → `0.00`).
 
    ![Principle 5 — Bad vs Good emergent alignment](previews/principles/p05-emergent-alignment.svg)
 
@@ -190,6 +190,17 @@ research—applied here as layout logic to be validated on-car.
 measurement methods and terminology for automotive displays (**methods, not
 mandatory pass/fail thresholds**; excludes polarized sunglasses).
 
+**FAA HF-STD-001B §5.6** (*Human Factors Design Standard — Computer-Human
+Interface*, document pp. 246–401) supplies concrete engineering rules used
+throughout Principles 1–17: `≤1 Hz` readable-digit updates vs. `2–5 Hz` gross
+indicators, axis/scale integrity, achromatic-first functional coding,
+`>7:1` bright-ambient luminance contrast, ANSI `16 / 20–22 arcmin` character
+sizing, non-blinking readable text, and exception-based normal states. It is a
+public-domain **aviation / ATC workstation standard** — not a driving study —
+so it does not account for moving-car gaze budgets, cabin sunlight glare, or
+road vibration, and it is applied here as **design guidance rather than
+aviation certification**.
+
 ## Color semantics and trackday thresholds (`Warn` / `Critical`)
 
 Use the same color meaning across every page so a glance transfers directly:
@@ -239,23 +250,26 @@ Caveats:
 
 ### G-meter direction and performance reference
 
-The Trackday concept uses a single circular plot (`1.5 g` max scale) with
-neutral white/gray **`0.5` / `1.0` / `1.5`** rings and labels — **color is
-reserved strictly for the live ball, tracers, active cross-bars, and readouts**:
-**blue** through `0.90 g` (underdriving), smooth blend `0.90–1.00 g`, and
-**green** at `≥1.00 g` (non-alert visual reference, **not** a tire-grip limit,
-safe target, or calibrated traction envelope). Tracer persistence presets
-(`Short 0.5 s`, `Medium 2 s`, `Long 5 s` default, `Extended 10 s`, `Max 12 s`) and the decaying
-**Area slice** variant are synthetic demos; verify longitudinal sign
-convention (`BRK`/`ACC`) on the target vehicle before shipping directional
-labels.
+The **Trackday all-in-one** mockup (`previews/trackday-gauges.html`) uses a
+single unified **`1.5 g` max scale** (`r = 124` inside the `468 × 448` card)
+with neutral white/gray **`0.5` / `1.0` / `1.5`** rings and labels:
+
+- **3 layouts:**
+  - *Clean rings* — dotted/hairline crosshair with `BRK`, `ACC`, `L`, `R` placed outside the `1.5 g` circle.
+  - *Cardinal peaks (Porsche/AMG/C8)* — sparse `0.25 g` dot axes with all 4 direction labels (`BRK`, `ACC`, `L`, `R`) stacked outside alongside session peaks.
+  - *Dual-axis bar cross (Ferrari-style)* — 4 neutral-framed segmented arms with `0.5`/`1.0`/`1.5` scale labels and cardinal peak ticks.
+- **Color coding (non-alert coaching reference only):** reserved strictly for the live ball, tracers, active bar-cross segments, and readouts — **blue** through `0.90 g` (underdriving), smooth blend `0.90–1.00 g`, and **green** at `≥1.00 g` (**not** a tire-grip limit, safe target, or calibrated traction envelope).
+- **Tracers & persistence:** 4 selectable styles (*Line*, *Fading dots*, *Swept ribbon*, *Area slice* decaying origin-anchored wedge that skips degenerate triangles with `area2 > 2` and fades with `ageFrac^1.8` tail decay to avoid multi-lobe bowtie clutter) across 5 persistence presets (`0.5 s`, `2 s`, **`5 s` default**, `10 s`, `12 s`). **Peak envelope dots** were intentionally removed as distracting.
+- **Fixed readout placement:** `LAT`, `LONG`, and derived `TOTAL` stay anchored at the bottom (never rotated to cardinal edges), keeping `-0.00` clamped to `0.00`.
+- **Open on-car checks:** all traces and peaks are synthetic demos. Verify longitudinal sign convention (`BRK` up / `ACC` down) on the target vehicle before shipping directional labels; `DME 22 48 11` / `48 12` also responded on the `2026-12-12` idle scan as a potential non-CDS source candidate (rate/sign unverified moving).
 
 ## Related app screenshots: visual review
 
 These are concrete examples to discuss, not usability-study results. The
 comments below describe visible layout choices; they do not establish
 glance-time, legibility-on-road, safety, or signal validity. The examples were
-checked on 2026-12-26. Screenshots are linked from the projects' public
+originally checked on 2026-12-26 (cluster-duplication audit updated
+2026-12-28). Screenshots are linked from the projects' public
 repositories rather than copied into this repository; check each repository's
 license before redistributing its artwork.
 
@@ -621,7 +635,7 @@ G-meter with selectable themes (`介面樣式`), distinct from stock
   Principle 17).
 - **G-Meter (`G 值儀表`) — daylight, parked (`0.02 g`, `LIVE`).**
   *Live: Long `-0.00 g CDS`, Lat `-0.02 g CDS`, Combined `0.02 g`.*
-  **Good:** strong match to our `05 · G Meter` design — labeled concentric
+  **Good:** strong match to our **Trackday all-in-one** G-meter design — labeled concentric
   rings (`0.5 / 1.0 / 1.5 g`), calm non-alert blue dot, `LIVE` badge, explicit
   `CDS` provenance labels on the readings, neutral signed labels (`正向`/`反向`)
   instead of guessing `BRAKE`/`ACCEL`, and `--` for unrecorded peaks. **Bad:**
@@ -913,6 +927,10 @@ iterating on [`previews/trackday-gauges.html`](previews/trackday-gauges.html).
   white-shirt reflection measurements (p. 35). Metrology standard, not a
   compliance threshold specification.
 - Toyota GR Supra display size/resolution context: [GR Deck project README](https://github.com/TBK-Labs/gr-deck#readme)
+- BMW B58 Gen 2 stock reference calibration (`00005D55508C05`, `B58O1`): [dmacpro91/BMW-XDFs](https://github.com/dmacpro91/BMW-XDFs/tree/master/B58gen2/00005D55508C05) (reference Gen 2 ROM; confirm exact A90 Supra SW ID).
+- A90 Supra parked-idle DME `0x12` scan (`2026-12-12`, `NBTevo_T24081I`, 578 requests): [kchan438/supralink `docs/diagnostics/README.md`](https://github.com/kchan438/supralink/blob/main/docs/diagnostics/README.md) (`idle-comparison.csv`).
+- High Performance Academy (`hpacademy.com`) technical articles on race engine coolant (`90–95°C` sweet spot, `85–105°C` track window) and oil temperature (`100–110°C` optimum, `>120–130°C` thinning/pressure loss).
+- ZF Group (`zf.com`) *LifeguardFluid 8 / 9* product datasheets & service information (`30–50°C` service fill-check window; accelerated fluid aging at sustained high temperatures). No single bulk max operating limit is published by ZF; exact `GA8HP51Z` Hot Mode / fault thresholds should be verified in ISTA.
   describes the 8.8-inch 1280 × 480 screen and the 2020 base-model 6.5-inch
   800 × 480 exception. Confirm the installed vehicle's actual unit.
 - SupraLink project context: [factory telemetry and UI evidence](https://github.com/kchan438/supralink/blob/main/docs/SUPRALINK_FACTORY_TELEMETRY_AND_UI.md),
