@@ -53,14 +53,15 @@ svg{display:block;width:100%;height:auto;aspect-ratio:1280/480}
     </label>
     <label for="slabels">Scale labels
       <select id="slabels">
-        <option value="off" selected>Off (sparse endpoints)</option>
+        <option value="off" selected>Endpoints only</option>
         <option value="major">Major ticks (≥16 px)</option>
+        <option value="limits">Warn / Crit boundaries</option>
       </select>
     </label>
     <label for="glayout">G layout
       <select id="glayout">
         <option value="rings" selected>Clean rings</option>
-        <option value="cardinal">Cardinal peaks (Porsche/AMG)</option>
+        <option value="cardinal">Cardinal peaks (Porsche/AMG/C8)</option>
         <option value="cross">Dual-axis bar cross (Ferrari-style)</option>
       </select>
     </label>
@@ -70,6 +71,7 @@ svg{display:block;width:100%;height:auto;aspect-ratio:1280/480}
         <option value="dots">2 · Fading dots</option>
         <option value="ribbon" selected>3 · Swept ribbon</option>
         <option value="envelope">4 · Peak envelope + dots</option>
+        <option value="slice">5 · Area slice (decaying wedge)</option>
       </select>
     </label>
     <label for="persistence" id="persistence-wrap">Persistence
@@ -130,6 +132,14 @@ const fmtG=v=>(Math.abs(v)<0.005?0:v).toFixed(2); // prevent "-0.00" artifact
 const t=(x,y,s,size=20,color=C.text,weight=600,anchor="start")=>`<text x="${x}" y="${y}" fill="${color}" font-size="${Math.max(size,16)}" font-weight="${weight}" text-anchor="${anchor}">${esc(s)}</text>`;
 const r=(x,y,w,h,fill=C.panel,stroke=C.border,rx=10)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
 const ln=(x1,y1,x2,y2,color=C.border,width=1.2,dash="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}"${dash?` stroke-dasharray="${dash}"`:""}/>`;
+// Color-coded combined boundary label (e.g., amber 257 / red 275, or red 60 / amber 65 for oil pressure)
+function limitLabelText(x,y,limitInfo,mutedState=false,anchor="middle"){
+  if(!limitInfo)return"";
+  const a=limitInfo.critFirst?{v:Math.round(limitInfo.crit),c:C.red}:{v:Math.round(limitInfo.warn),c:C.amber};
+  const b=limitInfo.critFirst?{v:Math.round(limitInfo.warn),c:C.amber}:{v:Math.round(limitInfo.crit),c:C.red};
+  const ca=mutedState?C.muted:a.c,cb=mutedState?C.muted:b.c;
+  return `<text x="${Number(x).toFixed(1)}" y="${Number(y).toFixed(1)}" font-size="16" font-weight="700" text-anchor="${anchor}"><tspan fill="${ca}">${a.v}</tspan><tspan fill="${C.muted}"> / </tspan><tspan fill="${cb}">${b.v}</tspan></text>`;
+}
 
 // Inclusive threshold helpers (>= warn, >= crit) matching activeBandColor()
 function fluidColor(f,crit,warn=null){
@@ -260,8 +270,8 @@ function card(x,y,w,h,title,body,stroke=C.border,badgeText=null,badgeCol=C.amber
   return out+body;
 }
 
-// Variant A: Solid horizontal zone bar with optional ≥16 px major scale labels
-function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=0,minorStep=0,labelValues=[]){
+// Variant A: Solid horizontal zone bar with mutually exclusive Scale labels mode
+function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=0,minorStep=0,labelValues=[],limitInfo=null){
   if(missingState){
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${C.mutedTrack}" stroke="#273a43" stroke-width="1"/>`;
   }
@@ -287,22 +297,30 @@ function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=
     const f=clamp((m.value-low)/(high-low),0,1),mx=x+w*f;
     out+=ln(mx.toFixed(1),y-4,mx.toFixed(1),y+h+4,m.color||C.white,2.4);
   }
-  if(slabels==="major"&&labelValues.length){
+  if(slabels==="limits"&&limitInfo){
+    const mid=(limitInfo.warn+limitInfo.crit)/2;
+    const f=clamp((mid-low)/(high-low),0,1);
+    const mx=x+w*f;
+    const anchor=f>=0.76?"end":f<=0.24?"start":"middle";
+    const tx=anchor==="end"?x+w:anchor==="start"?x:mx;
+    out+=ln(mx.toFixed(1),y+h+4,mx.toFixed(1),y+h+10,C.muted,1.2);
+    out+=limitLabelText(tx,y+h+25,limitInfo,mutedState,anchor);
+  }else if(slabels==="major"&&labelValues.length){
     for(const v of labelValues){
       const f=clamp((v-low)/(high-low),0,1);
       const lx=x+w*f;
       const anchor=f<=0.06?"start":f>=0.94?"end":"middle";
       out+=t(lx.toFixed(1),y+h+24,String(v),16,C.muted,500,anchor);
     }
-  }else if(slabels==="off"){
+  }else{
     out+=t(x,y+h+23,String(low),16,C.muted,500,"start");
     out+=t(x+w,y+h+23,String(high),16,C.muted,500,"end");
   }
   return out;
 }
 
-// Variant B: Segmented horizontal bar with logical major/minor ticks + optional labels
-function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=50,minorStep=25,labelValues=[]){
+// Variant B: Segmented horizontal bar with mutually exclusive Scale labels mode
+function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=50,minorStep=25,labelValues=[],limitInfo=null){
   if(missingState){
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${C.mutedTrack}" stroke="#273a43" stroke-width="1"/>`;
   }
@@ -330,14 +348,22 @@ function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingS
     const f=clamp((m.value-low)/(high-low),0,1),mx=x+w*f;
     out+=ln(mx.toFixed(1),y-4,mx.toFixed(1),y+h+5,m.color||C.white,2.6);
   }
-  if(slabels==="major"&&labelValues.length){
+  if(slabels==="limits"&&limitInfo){
+    const mid=(limitInfo.warn+limitInfo.crit)/2;
+    const f=clamp((mid-low)/(high-low),0,1);
+    const mx=x+w*f;
+    const anchor=f>=0.76?"end":f<=0.24?"start":"middle";
+    const tx=anchor==="end"?x+w:anchor==="start"?x:mx;
+    out+=ln(mx.toFixed(1),y+h+4,mx.toFixed(1),y+h+10,C.muted,1.2);
+    out+=limitLabelText(tx,y+h+25,limitInfo,mutedState,anchor);
+  }else if(slabels==="major"&&labelValues.length){
     for(const v of labelValues){
       const f=clamp((v-low)/(high-low),0,1);
       const lx=x+w*f;
       const anchor=f<=0.06?"start":f>=0.94?"end":"middle";
       out+=t(lx.toFixed(1),y+h+24,String(v),16,C.muted,500,anchor);
     }
-  }else if(slabels==="off"){
+  }else{
     out+=t(x,y+h+23,String(low),16,C.muted,500,"start");
     out+=t(x+w,y+h+23,String(high),16,C.muted,500,"end");
   }
@@ -345,7 +371,7 @@ function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingS
 }
 
 // Variants C (arc-fill), D (arc-ptr chevron), E (arc-needle analog pivot below digits clear!)
-function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="fill",mutedState=false,missingState=false,majorStep=50,minorStep=25,labelValues=[]){
+function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="fill",mutedState=false,missingState=false,majorStep=50,minorStep=25,labelValues=[],limitInfo=null){
   const pt=(v,rad)=>{
     const f=clamp((v-low)/(high-low),0,1);
     const ang=Math.PI*(1-f); // left (PI) -> right (0)
@@ -393,9 +419,15 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
     const p1=pt(m.value,radius-sw/2-3),p2=pt(m.value,radius+sw/2+4);
     out+=ln(p1.x.toFixed(1),p1.y.toFixed(1),p2.x.toFixed(1),p2.y.toFixed(1),m.color||C.white,2.8);
   }
-  // Optional sparse outer scale labels (≥16 px) vs endpoints-only
-  if(slabels==="major"&&labelValues.length){
-    const labRad=radius+sw/2+(isNeedle?17:19);
+  // Mutually exclusive Scale labels: Warn/Crit boundary vs Major ticks vs Endpoints
+  if(slabels==="limits"&&limitInfo){
+    const mid=(limitInfo.warn+limitInfo.crit)/2;
+    const p=pt(mid,radius+sw/2+(isNeedle?16:18));
+    const anchor=p.f<0.36?"end":p.f>0.64?"start":"middle";
+    const dy=p.f<0.12||p.f>0.88?5:4;
+    out+=limitLabelText(p.x,p.y+dy,limitInfo,mutedState,anchor);
+  }else if(slabels==="major"&&labelValues.length){
+    const labRad=radius+sw/2+(isNeedle?16:19);
     for(const v of labelValues){
       const p=pt(v,labRad);
       const anchor=p.f<0.36?"end":p.f>0.64?"start":"middle";
@@ -439,23 +471,25 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
 
 // Unified vital card renderer across all 5 gauge styles (A–E)
 function vitalCard(x,y,w,h,title,valText,unit,val,low,high,zones,marks,caption,col,opts={}){
-  const {stale=false,missing=false,noSource=false,majorStep=50,minorStep=25,labelValues=[]}=opts;
+  const {stale=false,missing=false,noSource=false,majorStep=50,minorStep=25,labelValues=[],limitInfo=null,altCaption=""}=opts;
   const badge=statusBadgeFor(col,stale,missing,noSource);
   const stroke=badge?(badge.color===C.muted?C.border:badge.color):C.border;
+  // When Warn/Crit numbers sit on the scale boundary, avoid duplicating them below the card
+  const bottomText=(slabels==="limits"&&limitInfo)?altCaption:caption;
   const isArc=(gstyle==="arc-fill"||gstyle==="arc-ptr"||gstyle==="arc-needle")&&!noSource;
   if(isArc){
     const cx=x+w/2;
     const mode=gstyle==="arc-needle"?"needle":gstyle==="arc-ptr"?"ptr":"fill";
     const rad=mode==="needle"?56:66;
-    const cy=mode==="needle"?y+112:y+140;
-    const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,stale,missing,majorStep,minorStep,labelValues)+
-      t(cx,y+h-13,caption,16,C.muted,500,"middle");
+    const cy=mode==="needle"?y+116:y+140;
+    const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,stale,missing,majorStep,minorStep,labelValues,limitInfo)+
+      (bottomText?t(cx,y+h-11,bottomText,16,C.muted,500,"middle"):"");
     return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color);
   }
   const barFn=gstyle==="segmented"?segmentedBar:zoneBar;
   const body=readout(x+20,y+86,missing?"--":valText,unit,46,missing||stale?C.muted:col,missing)+
-    barFn(x+20,y+106,w-40,18,val,low,high,zones,marks,stale,missing,majorStep,minorStep,labelValues)+
-    t(x+20,y+h-13,caption,16,C.muted,500);
+    barFn(x+20,y+106,w-40,18,val,low,high,zones,marks,stale,missing,majorStep,minorStep,labelValues,limitInfo)+
+    (bottomText?t(x+20,y+h-13,bottomText,16,C.muted,500):"");
   return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color);
 }
 
@@ -623,6 +657,22 @@ function drawGPlot(cx,cy,radius,snap){
     }
   }
 
+  // Variant 5: Origin-anchored decaying area slice (C8-style envelope without permanent curb-bump saturation)
+  if(tracer==="slice"&&coords.length>=2){
+    for(let i=0;i<coords.length-1;i++){
+      const a=coords[i],b=coords[i+1];
+      const ageFrac=(i+1)/(coords.length-1);
+      const mag=Math.hypot(pts[i+1][0],pts[i+1][1]);
+      const col=gColor(mag,stale);
+      const tri=`${cx},${cy} ${a.x.toFixed(1)},${a.y.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`;
+      s+=`<polygon points="${tri}" fill="${col}" fill-opacity="${(0.06+ageFrac*0.30).toFixed(2)}" stroke="none"/>`;
+      s+=`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-width="${(1.8+ageFrac*2.2).toFixed(1)}" stroke-linecap="round" opacity="${(0.20+ageFrac*0.72).toFixed(2)}"/>`;
+    }
+    const last=coords[coords.length-1];
+    const lastCol=gColor(Math.hypot(snap.g.lat,snap.g.lon),stale);
+    s+=`<line x1="${cx}" y1="${cy}" x2="${last.x.toFixed(1)}" y2="${last.y.toFixed(1)}" stroke="${lastCol}" stroke-width="1.6" opacity="0.55"/>`;
+  }
+
   const dot=coords[coords.length-1];
   const mag=Math.hypot(snap.g.lat,snap.g.lon);
   const dotCol=gColor(mag,stale);
@@ -633,9 +683,10 @@ function drawGPlot(cx,cy,radius,snap){
 function trackdayPage(snap){
   const gNames={solid:"SOLID BAR",segmented:"SEGMENTED",["arc-fill"]:"ARC FILL",["arc-ptr"]:"ARC CHEVRON",["arc-needle"]:"ANALOG NEEDLE"};
   const glNames={rings:"CLEAN RINGS",cardinal:"CARDINAL PEAKS",cross:"BAR CROSS"};
-  const tNames={line:"LINE",dots:"DOTS",ribbon:"RIBBON",envelope:"ENVELOPE"};
+  const tNames={line:"LINE",dots:"DOTS",ribbon:"RIBBON",envelope:"ENVELOPE",slice:"AREA SLICE"};
   const gDesc=glayout==="cross"?`${glNames[glayout]} · AXIS PEAKS`:`${glNames[glayout]} · ${tNames[tracer]} (${persistence.toUpperCase()})`;
-  let s=header("TRACKDAY ALL-IN-ONE",`Gauges: ${gNames[gstyle]} · Labels: ${slabels==="major"?"MAJOR ≥16 PX":"ENDPOINTS"} · G: ${gDesc}`,snap);
+  const lblName={off:"ENDPOINTS",major:"MAJOR ≥16 PX",limits:"WARN/CRIT"}[slabels]||"ENDPOINTS";
+  let s=header("TRACKDAY ALL-IN-ONE",`Gauges: ${gNames[gstyle]} · Labels: ${lblName} · G: ${gDesc}`,snap);
 
   // Left: G-Meter card (x=20..470, y=64..466, h=402)
   const gMiss=snap.missingKey==="lateral",gStale=snap.staleKey==="lateral";
@@ -656,17 +707,17 @@ function trackdayPage(snap){
   const otCol=otMiss||otStale?C.muted:fluidColor(snap.oiltemp,OIL_CRIT_F,OIL_WARN_F);
   s+=vitalCard(c1,r1,cw,ch,"OIL TEMP",snap.oiltemp,"°F",snap.oiltemp,40,310,
     tempZones(OIL_CRIT_F,OIL_WARN_F),[{value:COLD_F,color:C.blue},{value:OIL_WARN_F,color:C.amber},{value:OIL_CRIT_F,color:C.red}],
-    "Warn 257° · Crit 275°F",otCol,{stale:otStale,missing:otMiss,majorStep:50,minorStep:25,labelValues:[50,150,250]});
+    "Warn 257° · Crit 275°F",otCol,{stale:otStale,missing:otMiss,majorStep:50,minorStep:25,labelValues:[50,150,250],limitInfo:{warn:OIL_WARN_F,crit:OIL_CRIT_F},altCaption:""});
 
   const ctCol=fluidColor(snap.coolant,COOLANT_CRIT_F,COOLANT_WARN_F);
   s+=vitalCard(c2,r1,cw,ch,"COOLANT TEMP",snap.coolant,"°F",snap.coolant,40,270,
     tempZones(COOLANT_CRIT_F,COOLANT_WARN_F),[{value:COLD_F,color:C.blue},{value:COOLANT_WARN_F,color:C.amber},{value:COOLANT_CRIT_F,color:C.red}],
-    "Warn 239° · Crit 248°F",ctCol,{majorStep:50,minorStep:25,labelValues:[40,150,270]});
+    "Warn 239° · Crit 248°F",ctCol,{majorStep:50,minorStep:25,labelValues:[40,150,270],limitInfo:{warn:COOLANT_WARN_F,crit:COOLANT_CRIT_F},altCaption:""});
 
   const ttCol=fluidColor(snap.transtemp,TRANS_CRIT_F,TRANS_WARN_F);
   s+=vitalCard(c1,r2,cw,ch,"TRANS TEMP · 4650",snap.transtemp,"°F",snap.transtemp,40,275,
     tempZones(TRANS_CRIT_F,TRANS_WARN_F),[{value:COLD_F,color:C.blue},{value:TRANS_WARN_F,color:C.amber},{value:TRANS_CRIT_F,color:C.red}],
-    "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,labelValues:[40,150,275]});
+    "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,labelValues:[40,150,275],limitInfo:{warn:TRANS_WARN_F,crit:TRANS_CRIT_F},altCaption:""});
 
   if(slot4==="oilp"){
     const floor=oilPressureFloor(snap.rpm,snap.oiltemp);
@@ -676,7 +727,7 @@ function trackdayPage(snap){
       {from:floor,to:floor+OILP_RESERVE_PSI,fg:C.amber,bg:C.amberDim},
       {from:floor+OILP_RESERVE_PSI,to:90,fg:C.green,bg:C.greenDim}
     ],[{value:OILP_FLOOR_PSI,color:C.muted},{value:floor,color:C.red}],
-    `Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} PSI`,opCol,{majorStep:30,minorStep:10,labelValues:[0,30,60,90]});
+    `Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} PSI`,opCol,{majorStep:30,minorStep:10,labelValues:[0,30,60,90],limitInfo:{warn:floor+OILP_RESERVE_PSI,crit:floor,critFirst:true},altCaption:`Dynamic @ ${snap.rpm.toLocaleString()} RPM`});
   }else{
     s+=vitalCard(c2,r2,cw,ch,"DIFF TEMP","--","",0,40,300,[],[],"No source in catalog yet",C.muted,{missing:true,noSource:true});
   }
