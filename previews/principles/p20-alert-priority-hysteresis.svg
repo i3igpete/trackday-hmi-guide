@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" width="720" height="176" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="720" height="176" rx="10" fill="#070e12"/>
+  <rect x="10" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#5b2830" stroke-width="1.5"/>
+  <rect x="370" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#245c47" stroke-width="1.5"/>
+
+  <!-- BAD -->
+  <rect x="20" y="18" width="54" height="20" rx="5" fill="#5c1d26" stroke="#ff808c" stroke-width="1"/>
+  <text x="47" y="32" fill="#ff808c" font-size="11" font-weight="700" text-anchor="middle">BAD</text>
+  <text x="82" y="32" fill="#b4c5cc" font-size="11">Threshold thrashing + flat priority</text>
+
+  <!-- Chart area: single 257 F line -->
+  <rect x="26" y="46" width="308" height="60" rx="5" fill="#0b141a" stroke="#4f6b78" stroke-width="1"/>
+  <line x1="26" y1="76" x2="334" y2="76" stroke="#ffbd4a" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <text x="328" y="72" fill="#ffbd4a" font-size="8" font-weight="700" text-anchor="end">257 &#176;F</text>
+  <!-- Oscillating trace crossing boundary repeatedly -->
+  <polyline points="32,86 58,69 84,84 110,68 136,83 162,67 188,82 214,68 240,84 266,69 292,83 320,69" fill="none" stroke="#edf4f7" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Flickering state bar below -->
+  <rect x="26" y="112" width="30" height="8" rx="2" fill="#4ec496"/>
+  <rect x="58" y="112" width="26" height="8" rx="2" fill="#ffbd4a"/>
+  <rect x="86" y="112" width="26" height="8" rx="2" fill="#4ec496"/>
+  <rect x="114" y="112" width="26" height="8" rx="2" fill="#ffbd4a"/>
+  <rect x="142" y="112" width="26" height="8" rx="2" fill="#4ec496"/>
+  <rect x="170" y="112" width="26" height="8" rx="2" fill="#ffbd4a"/>
+  <rect x="198" y="112" width="26" height="8" rx="2" fill="#4ec496"/>
+  <rect x="226" y="112" width="26" height="8" rx="2" fill="#ffbd4a"/>
+  <rect x="254" y="112" width="26" height="8" rx="2" fill="#4ec496"/>
+  <rect x="282" y="112" width="52" height="8" rx="2" fill="#ffbd4a"/>
+  <text x="180" y="138" fill="#ff808c" font-size="9" font-weight="600" text-anchor="middle">256 &#8596; 257 &#176;F strobes border &#183; Trans = Oil P loudness</text>
+  <text x="180" y="158" fill="#b4c5cc" font-size="10" text-anchor="middle">Boundary flicker distracts mid-lap</text>
+
+  <!-- GOOD -->
+  <rect x="380" y="18" width="60" height="20" rx="5" fill="#113026" stroke="#4ec496" stroke-width="1"/>
+  <text x="410" y="32" fill="#4ec496" font-size="11" font-weight="700" text-anchor="middle">GOOD</text>
+  <text x="448" y="32" fill="#b4c5cc" font-size="11">Hysteresis deadband + clear rank</text>
+
+  <!-- Chart area: deadband 252..257 F -->
+  <rect x="386" y="46" width="308" height="60" rx="5" fill="#0b141a" stroke="#4f6b78" stroke-width="1"/>
+  <rect x="386" y="64" width="308" height="26" fill="#473413" opacity="0.65"/>
+  <line x1="386" y1="64" x2="694" y2="64" stroke="#ffbd4a" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <line x1="386" y1="90" x2="694" y2="90" stroke="#4ec496" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="688" y="61" fill="#ffbd4a" font-size="8" font-weight="700" text-anchor="end">Enter &#8805;257 &#176;F</text>
+  <text x="688" y="100" fill="#4ec496" font-size="8" font-weight="700" text-anchor="end">Clear &#8804;252 &#176;F</text>
+  <!-- Smooth trace enters amber once, stays latched through jitter, clears below 252 -->
+  <polyline points="392,98 424,78 450,59 480,74 510,60 540,75 570,61 600,77 632,96 664,98" fill="none" stroke="#edf4f7" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Calm latched state bar -->
+  <rect x="386" y="112" width="60" height="8" rx="2" fill="#4ec496"/>
+  <rect x="448" y="112" width="176" height="8" rx="2" fill="#ffbd4a"/>
+  <rect x="626" y="112" width="68" height="8" rx="2" fill="#4ec496"/>
+  <!-- Priority rank pills -->
+  <rect x="386" y="127" width="308" height="17" rx="4" fill="#111d23" stroke="#4f6b78" stroke-width="1"/>
+  <text x="540" y="139" fill="#edf4f7" font-size="8.5" font-weight="700" text-anchor="middle">CRIT &gt; WARN  &#183;  Oil P &gt; Coolant &gt; Oil T &gt; Trans T</text>
+  <text x="540" y="158" fill="#b4c5cc" font-size="10" text-anchor="middle">Yeh et al. (2016) &#183; FAA HF-STD-001B alerting</text>
+</svg>

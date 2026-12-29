@@ -15,9 +15,9 @@ A standalone, evidence-backed **trackday telemetry HMI reference** targeting the
 | Path | Role |
 |---|---|
 | `tokens.json` | Single source of truth for palette hexes, contrast-verified state colors, `Warn`/`Critical` starting thresholds, update-rate caps, and G-meter parameters. |
-| `TRACKDAY_HMI_DESIGN_GUIDE.md` | **19 Design Principles** (quick-reference bullet list with *Source reasoning* + *iDrive implementation*), threshold table, optical validation checklist, and **13 aftermarket + 7 OEM** competitive reviews + matrix mapped to `P1`–`P19`. (`TRACKDAY_GAUGE_HUMAN_FACTORS.md` is a redirect stub.) |
+| `TRACKDAY_HMI_DESIGN_GUIDE.md` | **20 Design Principles** (quick-reference bullet list with *Source reasoning* + *iDrive implementation*), threshold table, optical validation checklist, and **13 aftermarket + 7 OEM** competitive reviews + matrix mapped to `P1`–`P20`. (`TRACKDAY_GAUGE_HUMAN_FACTORS.md` is a redirect stub.) |
 | `previews/trackday-gauges.html` | Self-contained, zero-dependency `1280 × 480` **Trackday all-in-one** mockup (HTML + inline JS + SVG). All preview controls sit *outside* the `<svg>` stage. |
-| `previews/principles/` | Lightweight `BAD` vs `GOOD` SVG diagrams (`p01`–`p19`, all 19 principles covered). |
+| `previews/principles/` | Lightweight `BAD` vs `GOOD` SVG diagrams (`p01`–`p20`, all 20 principles covered). |
 | `SIGNAL_SOURCE_CATALOG.md` | Reference inventory of SupraLink diagnostic/CDS/Vehicle-service sources, cross-project alignments, and open evidence gaps. |
 | `README.md` | Short human-facing overview, disclaimer, and license links. |
 | `CONTRIBUTING.md` | PR guidelines and dual-license contributor note. |

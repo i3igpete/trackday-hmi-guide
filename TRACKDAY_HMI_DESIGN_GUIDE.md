@@ -110,8 +110,8 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
     ![Principle 15 — Bad vs Good achromatic-first and non-blinking alerts](previews/principles/p15-achromatic-color.svg)
 
 16. **Design Principle 16 — Show non-normal states by exception with disciplined typography (`≤2 fonts`, calm density).**
-    - **Source reasoning:** FAA HF-STD-001B **§5.6.14.2.6.2** (*indicate normal modes by the **absence** of non-normal indicators*, p. 361), **§5.6.1.1.2–3** (*minimal density; ≤60% text-display fill*, p. 246), **§5.6.2.5.7.3 / 5.6.2.5.7.6** (*≤2 font families; sans-serif for small/low-res displays*, p. 260), **§5.6.2.6.3.2** (*≤3 bold levels*, p. 262), **§5.6.2.5.4.1–8 / 5.6.2.5.4.13** (*unambiguous, consistent abbreviations*, pp. 257–258), and **§5.6.6.2.10.1** (*prefer coding an adjacent badge/box rather than body text alone*, p. 299).
-    - **iDrive implementation:** Keep healthy cards **badge-free** and omit persistent config headers (`TRACKDAY ALL-IN-ONE` / `Gauges: …`) from the real in-car screen — surface **`WARN` / `CRIT` / `STALE` / `NO DATA` / `NO SOURCE`** only when abnormal. Use one clean sans-serif family across all cards **with `tabular numerals` (`font-variant-numeric: tabular-nums` / fixed-width digit slots)** on all live numeric readouts, decimals, and G-meter values so decimals and units never bounce horizontally during updates — avoid full monospace prose on titles/labels, which wastes horizontal card width and reduces small-text clarity (`§5.6.2.5.7.6`). Note the aviation nuance of `§5.6.6.2.10.1`: in bright cabin sun, pairing high-contrast digits with an adjacent colored bar **and** card badge covers both glance speed and color-deficiency safety.
+    - **Source reasoning:** FAA HF-STD-001B **§5.6.14.2.6.2** (*indicate normal modes by the **absence** of non-normal indicators*, p. 361), **§5.6.1.1.2–3** (*minimal density; ≤60% text-display fill*, p. 246), **§5.6.2.5.7.3 / 5.6.2.5.7.6** (*≤2 font families; sans-serif for small/low-res displays*, p. 260), **§5.6.2.6.3.2** (*≤3 bold levels*, p. 262), **§5.6.2.5.4.1–8 / 5.6.2.5.4.13** (*unambiguous, consistent abbreviations*, pp. 257–258), **§5.6.6.2.10.1** (*prefer coding an adjacent badge/box rather than body text alone*, p. 299), and **ISO 15008:2017 §§4.5.4–4.5.6** (*stroke-width-to-height ratio typically `10–20%` / `1:10–1:5`, open character spacing, and case rules*).
+    - **iDrive implementation:** Keep healthy cards **badge-free** and omit persistent config headers (`TRACKDAY ALL-IN-ONE` / `Gauges: …`) from the real in-car screen — surface **`WARN` / `CRIT` / `STALE` / `NO DATA` / `NO SOURCE`** only when abnormal. Use one clean sans-serif family across all cards **with `tabular numerals` (`font-variant-numeric: tabular-nums` / fixed-width digit slots)** on all live numeric readouts, decimals, and G-meter values so decimals and units never bounce horizontally during updates — avoid full monospace prose on titles/labels (`§5.6.2.5.7.6`). Keep stroke weight balanced to prevent night halation or daylight washout (`1:10–1:5`), maintain open digit tracking under vibration, and use uppercase strictly for short 1–2 word headers/badges (`OIL TEMP`, `WARN`, `CRIT`) with mixed case for longer status text. Note the aviation nuance of `§5.6.6.2.10.1`: in bright cabin sun, pairing high-contrast white digits with bold `4 px` colored borders **and** card badges covers both glance speed and color-deficiency safety.
 
     ![Principle 16 — Bad vs Good exception-based status and typography](previews/principles/p16-exception-typography.svg)
 
@@ -132,6 +132,12 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
     - **iDrive implementation:** Treat the entire 4-vital Trackday check (*"all OK vs. which one vital is abnormal?"*) as a single straightaway glance (`≤1.0–1.5 s`, well under `2.0 s` eyes-off-road risk). Rely on calm white digits + neutral borders when normal and immediate `4 px` bold amber/red borders + badges on `Warn`/`Critical` — never bury vitals behind submenus or split them across extra tabs.
 
     ![Principle 19 — Bad vs Good single straightaway glance budget](previews/principles/p19-glance-budget.svg)
+
+20. **Design Principle 20 — Prioritize simultaneous alerts and enforce hysteresis.**
+    - **Source reasoning:** **Yeh, Swider, Jo, & Donovan (2016)** (`DOT/FAA/TC-16/56`, flight-deck alerting & prioritization) and **FAA HF-STD-001B** alerting criteria: when multiple warnings fire simultaneously or signals jitter on a threshold, unmanaged alerts cause attention conflict and nuisance thrashing. *(Scope note: multi-page spatial constancy and global menu breadth/depth — e.g., `DOT/FAA/AM-01/17 §4.4` — are system-level app architecture concerns, intentionally kept outside this per-screen Trackday guide.)*
+    - **iDrive implementation:** Rank **`Critical` (Red) above `Warn` (Amber)** and break simultaneous ties by immediate engine-damage urgency (**`Oil Pressure` > `Coolant Temp` > `Oil Temp` > `Trans Temp`**) for any summary indicator or focus state. Apply a **hysteresis deadband + brief persistence filter** (illustrative starting defaults in `tokens.json`: enter `Warn`/`Crit` at threshold for `≥500 ms`, clear only `5°F` or `3 PSI` back inside the safe side — e.g., oil `Warn` enters `≥257°F`, clears `≤252°F`) so boundary jitter never flickers `4 px` borders mid-lap.
+
+    ![Principle 20 — Bad vs Good alert priority and hysteresis deadband](previews/principles/p20-alert-priority-hysteresis.svg)
 
 *(Cross-attributions of **additional literature (2026-12-29 pass)** to Principles 1–17: **P1/P14** **Kim, Prinzel, Kaber et al. (2011)** [U-shaped clutter trend: both *too cluttered* and *too sparse* without threshold context degrade stability]; **P2** **ISO 15008:2017** [`≥20 arcmin` automotive character height benchmark]; **P7–P9** **Mejdal, McCauley, & Beringer (2001)** `DOT/FAA/AM-01/17`, **Yeh, Swider, Jo, & Donovan (2016)** `DOT/FAA/TC-16/56`, and **Tullis (1983/1984)** [*Overall Density*, *Local Density* within `5°`, *Grouping*, *Layout Complexity*]; **P11–P12** **ISO 15008:2017** [`5:1` night, `3:1` twilight/day, `2:1` direct-sun minimums].)*
 
@@ -312,7 +318,8 @@ Source: [kchan438/supralink](https://github.com/kchan438/supralink) (`docs/scree
 - Calm dark surfaces with clear grouping across Overview, Oil & Cooling, and Intake & Fuel (P3, P8, P12)
 - Single primary boost semicircle paired with clean horizontal vital bars (P1)
 - Aligns all 6 cylinder comparisons around a shared zero and honestly warns they are not knock-retard corrections (P5, P10, P14)
-- Clean circular G-meter keeping signed `LAT`/`LONG` alongside derived `TOTAL` (P5, P18)
+- Calm circular G-meter keeping signed `LAT`/`LONG` alongside derived `TOTAL` (P5, P18)
+- Latches red footer alerts until opened so transient boundary dips don't silently clear warnings mid-lap (P20)
 
 **Bad:**
 - `Overview` promotes `RPM` alongside vitals even though the cluster already shows it (P17)
@@ -321,7 +328,7 @@ Source: [kchan438/supralink](https://github.com/kchan438/supralink) (`docs/scree
 - `G Meter` duplicates the circular plot with redundant horizontal bars, turning fore/aft load sideways (P1, P5, P9)
 - Skinny pedal indicators and persistent bottom nav bar shrink usable `480 px` height (P9, P11, P19)
 - No single Trackday all-in-one page pairing G-load with the 4 critical vitals (P3, P19)
-- Early caution examples mixed amber labels with red/critical values (`260°F` oil, `240°F` coolant, `17 PSI` oil P) (P6, P7)
+- Early caution examples mixed amber labels with red/critical values (`260°F` oil, `240°F` coolant, `17 PSI` oil P) without clear `Crit > Warn` / `Oil P > Coolant` hierarchy (P6, P7, P20)
 
 ### Supra Performance HUD — GR Supra factory windshield HUD
 
@@ -351,7 +358,7 @@ Published `1280 × 480` preview. [Project](https://github.com/TBK-Labs/gr-deck).
 **Bad:**
 - Giant central engine schematic scatters `OIL TEMP`/`OIL PRESSURE` far from `BOOST`/`RPM` and adds severe decorative clutter (P3, P4, P9, P19)
 - Dim dark-red `7–8k` RPM segments and faint gridlines collapse in daylight glare (P11, P12)
-- Red rings highlight `24.6 PSI`, `C2`, and `MHD+ VALVE OPEN` identically — severe cue conflict (P6, P7, P15)
+- Red rings highlight `24.6 PSI`, `C2`, and `MHD+ VALVE OPEN` identically — severe cue conflict with zero `Crit > Warn` priority (P6, P7, P15, P20)
 - Centre-screen `RPM` and redline scale duplicate the primary cluster tachometer (P17)
 
 ### FuelDeck — single-decision fuel-mix utility
@@ -398,7 +405,7 @@ BMW F30 NBT Evo windshield HUD simulation (not A90 centre screen). [Project](htt
 - Windshield HUD rev-band placement is a valid cluster-duplication exception (P17)
 
 **Bad:**
-- Severe cue conflict: healthy `OIL 111°C` and `COOLANT 94°C` fill the left side solid **red**, so real critical alerts only change digit color (P6, P7, P15)
+- Severe cue conflict: healthy `OIL 111°C` and `COOLANT 94°C` fill the left side solid **red**, erasing `Crit > Warn` priority when temperatures actually spike (P6, P7, P15, P20)
 - Bright yellow-to-orange full scale remains lit underneath `-- °C` dashes (P10, P15)
 
 ### `inotbarnacle/iDriveDeck` — emulator screenshots (`v0.7.20`)
@@ -419,7 +426,7 @@ Emulator captures marked `"Simulated telemetry"`. Linked rather than copied. [Pr
 
 **Bad:**
 - `BoostDeck` circular variant shrinks every readout (`15.8 psi`, `10.5 deg`, `47.6 psi`, `2184 psi`) to fit inside rings (P1, P2)
-- Uniform teal accent with no endpoints or `Warn`/`Critical` ticks makes critical vitals indistinguishable from tuning metrics (P4, P7, P14, P18)
+- Uniform teal accent with no endpoints or `Warn`/`Critical` ticks makes critical vitals indistinguishable from tuning metrics with no alert priority (P4, P7, P14, P18, P20)
 - `WarmDeck` omits max scale and upper `Warn`/`Critical` markers and doesn't name which fluid is still cold (P4, P14, P18)
 - `SportDeck` G-plot is small and unlabeled (no ring values, axes, or trail), and 4 vital cards are bare numbers with no range bars or limits (P4, P14, P18)
 - Five persistent bottom buttons consume vertical space on `480 px` while driving (P9, P19)
@@ -437,11 +444,11 @@ Real EntryNav2 cabin photos (useful daylight/glare evidence, not A90 NBT Evo). [
 
 **Good:**
 - Unavailable `Transmission` (`02`) and `AFR` (`06`/`07`) render clean dashes (`—`) instead of `0` (P10)
-- `05_shiftdeck` bold white digits and bright green→amber→red shift ticks read cleanly at night (P2, P12)
+- `05_shiftdeck` bold white digits use balanced strokes and open tracking that read crisply at night without halation; bright shift ticks (P2, P12, P16)
 - Warm amber-on-black night UI stays comfortable relative to cabin ambient lighting (P12)
 
 **Bad:**
-- `01_boostdeck_daylight`: diagonal reflection wipes out thin text labels faster than solid bars (P2, P11)
+- `01_boostdeck_daylight`: diagonal reflection wipes out thin text labels (under ~1:10 stroke ratio) faster than solid bars (P2, P11, P16)
 - `02_boostdeck_closeup`: uniform pale blue hides near-critical `Intake air 144.1 °F` next to healthy `183.6 °F` coolant (P7, P15, P18)
 - `06`/`07` night amber theme colors **every healthy bar amber/orange**, erasing `Warn` meaning — `Oil pressure 1.0 bar` looks identical to healthy `101.0 °C` coolant (P7, P15)
 - `05_shiftdeck`: decorative angled chrome lines, widely separated `SPEED`/`SHIFT AT`, and centre-screen `SPEED` + `7–8k` RPM duplicating the primary cluster (P3, P9, P17)
@@ -464,7 +471,7 @@ Two tested cars (`F22`), several apps partly tested or untested. Linked rather t
 - `Drive — Tyres`: clear spatial car diagram with explicit legend (`Cold <25°C, hot >80°C`) (P3, P4)
 
 **Bad:**
-- `Boost`: bottom banner claims `OK - ALL SYSTEMS NORMAL` while two tiles are lit amber; duplicates `BOOST` as bar + arc; lacks numeric `Warn`/`Critical` ticks (P4, P6, P9, P14, P16)
+- `Boost`: bottom banner claims `OK - ALL SYSTEMS NORMAL` while two tiles are lit amber (violates alert priority); duplicates `BOOST` as bar + arc; lacks numeric `Warn`/`Critical` ticks (P4, P6, P9, P14, P16, P20)
 - `Temps`: ~260° arcs with ~40+ ticks add ink; dim red bands omit numeric limits; left sidebar steals driving width (P1, P9, P11, P14)
 - `Shift`: jumps green→red without amber, duplicates bottom RPM bar, and duplicates cluster `GEAR 3`, `SPEED 73 MPH`, and `ENGINE 5260 RPM` (P7, P9, P17)
 - `Drive — G-Force`: unverified hard-coded `BRAKE`/`ACCEL`, warning-red live dot/trail, and 5 competing peak cards (P7, P9, P10, P15)
@@ -488,7 +495,7 @@ Test build explicitly marked **not yet run in a car**. Linked rather than copied
 
 **Bad:**
 - `ENGINE`: three ~260° circular arcs are slower to read than bars, and `1.01` (`λ`) / `38.3°` (`°CA`) omit units (P1, P2)
-- Zero chromaticity coding across `OIL 104°C`, `COOLANT 99°C`, and `CATALYST 574°C`, plus no scale endpoints or `Warn`/`Critical` zones — driver must memorize limits (P4, P7, P14, P18)
+- Zero chromaticity coding or alert priority across `OIL 104°C`, `COOLANT 99°C`, and `CATALYST 574°C`, plus no scale endpoints or `Warn`/`Critical` zones (P4, P7, P14, P18, P20)
 - `IGNITION`: omits numeric scale endpoints (`−6°` / `−12°`) and `Warn`/`Critical` color steps as retard grows (P4, P14, P18)
 - `TRANSMISSION`: over-dense for driving (dyno + 4 speeds + 4 slips + 4 tire pressures + gear/mode/split/clutch/temp/steering), includes non-RWD `xDrive` panels, and duplicates cluster `GEAR S1` / `SPORT+` (P9, P17, P19)
 
@@ -517,7 +524,7 @@ Three real A90 GR Supra 8.8″ NBT Evo ID6 photos from [SupraMKV post #71 (`hsu 
 - Key-off view cleanly shows `--` (not `0`) for unavailable `AFR` and ignition; `1.0 bar @ 0 rpm` corroborates checking `DME 4436` for atmospheric offset (P10)
 
 **Bad:**
-- Decorative user-selectable red/blue skins (`介面樣式`) destroy state meaning — healthy oil (`103.0 °C`), coolant (`92.2 °C`), and warm intake (`53.3 °C`) all wear red rings (P7, P8, P15)
+- Decorative user-selectable red/blue skins (`介面樣式`) destroy state and priority meaning — healthy oil (`103.0 °C`), coolant (`92.2 °C`), and warm intake (`53.3 °C`) all wear red rings (P7, P8, P15, P20)
 - Tiny `°C` units inside rings vanish in glare; bare secondary numbers lack bars, endpoints, or `Warn`/`Critical` limits (P2, P4, P11, P14, P18)
 - 5 permanent bottom buttons (~20% of `480 px`) and 4 left G-meter sidebar buttons crush usable display area (P9, P19)
 - Signed-zero artifact (`-0.00 g CDS`) and missing `L`/`R`/`+g`/`−g` perimeter labels (P5, P14)
@@ -540,12 +547,12 @@ PC-rendered simulated data (`v0.8.6` on-car unverified; closed-source decoders).
 - Source/transport pill (`HSFZ · MOST · CDS · DoIP`) and explicit `bar abs` label on oil pressure (P10)
 - `DRIVE A`/`B` pair target (`目標`), delta (`差`), and `PEAK` right beside synced `−10 s .. 0 s` sparklines (P3, P4, P5, P18)
 - Visual needle smoothing is strictly separated from raw un-interpolated digits, alerts, peaks, and USB logs (P10, P13)
-- `caution`/`critical` banners use redundant color + text + threshold phrasing, and `SYSTEM` labels schematic views honestly (`模式表示`) (P6, P10)
+- `caution`/`critical` banners separate `WARN` vs `CRIT` tiers using un-interpolated raw checks + redundant color/text phrasing; `SYSTEM` labels schematic views honestly (`模式表示`) (P6, P10, P13, P20)
 
 **Bad:**
 - Extreme density & clutter across `DRIVE A–D`: 18–25+ elements, 2 full-width chrome bars, version stamp, faux leather/hex bolts, spinning gears, and reciprocating pistons behind needles (P9, P15, P16, P19)
 - Giant ~270° metallic-bezel dials waste ~60% of `480 px` height and repeat `RPM` 3 ways (needle + digits + `PEAK`) while shrinking vitals to tiny text (P1, P2, P9)
-- Alert banners (`caution`/`critical`) leave the offending `BOOST` card **plain white**, forcing eye hunting from bottom banner back to the card (P4, P6, P16, P19)
+- Alert banners (`caution`/`critical`) leave the offending `BOOST` card **plain white** and all 18+ competing values at full loudness, breaking visual alert prioritization (P4, P6, P16, P19, P20)
 - Red `DRIVE` tab, red needles, and red normal `BOOST` (`1.03 bar(g)` below target) collide with `CRITICAL` red; `DRIVE D` mixes 6+ hues (P7, P15)
 - `BOOST` needle directly covers its own `1.0` scale label; microscopic triple sub-dial (`130` red limits) fails legibility; dim transport dots/ticks collapse in sun (P2, P9, P11, P14)
 - `DRIVE A` and `DRIVE C` dedicate giant centre-screen bezels to duplicate cluster tachometers (P17)
@@ -614,23 +621,23 @@ Third-party OEM photos and copyrighted manuals are **not** copied here.
 - Blue ambient wallpaper behind the plot lowers daylight contrast (P11, P12)
 - Permanent session-total ring locks in curb bumps instead of decaying over recent corners (P14)
 
-### Consolidated Good / Bad comparison matrix (`P1`–`P19` — 13 aftermarket + 7 OEM)
+### Consolidated Good / Bad comparison matrix (`P1`–`P20` — 13 aftermarket + 7 OEM)
 
 | Sample set (provenance) | Good (principles met) | Bad (principles violated) |
 | --- | --- | --- |
-| **`kchan438/supralink`** (5-page A90 suite) | P1, P3, P5, P8, P10, P12, P14, P18 | P1, P5, P6, P7, P9, P10, P11, P16, P17, P18, P19 |
+| **`kchan438/supralink`** (5-page A90 suite) | P1, P3, P5, P8, P10, P12, P14, P18, P20 | P1, P5, P6, P7, P9, P10, P11, P16, P17, P18, P19, P20 |
 | **Supra Performance HUD** (receiver sim, HUD) | P3, P5, P12, P15, P17, P19 | P3, P7, P9, P15, P16 |
-| **GR Deck** (`1280×480` preview) | P2, P3, P5, P8 | P3, P4, P6, P7, P9, P11, P12, P15, P17, P19 |
+| **GR Deck** (`1280×480` preview) | P2, P3, P5, P8 | P3, P4, P6, P7, P9, P11, P12, P15, P17, P19, P20 |
 | **FuelDeck** (real garage photo) | P2, P3, P4, P11, P17, P18, P19 | P3, P4, P10, P11, P12 |
 | **IDRIVE GAUGE APP** (rendered preview) | P3, P5, P14 | P4, P7, P9, P11, P12, P14, P15, P17 |
-| **Sport HUD** (BMW F30 HUD sim) | P1, P3, P5, P10, P17 | P6, P7, P10, P15 |
-| **`iDriveDeck` emu** (`v0.7.20`, sim) | P1, P2, P7, P9, P18, P19 | P1, P2, P4, P7, P8, P9, P11, P14, P17, P18, P19 |
-| **`iDriveDeck` real photos** (EntryNav2) | P2, P10, P12 | P2, P3, P7, P9, P11, P15, P17, P18 |
-| **`CalgonDD/Custom-ID6-Apps`** (2 F22s + sim) | P3, P4, P5, P7, P10, P14, P15, P16, P18 | P1, P4, P6, P7, P9, P10, P11, P14, P15, P16, P17, P19 |
-| **`NBTFoundry/nf-gauges`** (test build, not on-car) | P1, P2, P3, P5, P9, P10, P12, P14, P15, P16, P19 | P1, P2, P4, P7, P9, P14, P17, P18, P19 |
+| **Sport HUD** (BMW F30 HUD sim) | P1, P3, P5, P10, P17 | P6, P7, P10, P15, P20 |
+| **`iDriveDeck` emu** (`v0.7.20`, sim) | P1, P2, P7, P9, P18, P19 | P1, P2, P4, P7, P8, P9, P11, P14, P17, P18, P19, P20 |
+| **`iDriveDeck` real photos** (EntryNav2) | P2, P10, P12, P16 | P2, P3, P7, P9, P11, P15, P16, P17, P18 |
+| **`CalgonDD/Custom-ID6-Apps`** (2 F22s + sim) | P3, P4, P5, P7, P10, P14, P15, P16, P18 | P1, P4, P6, P7, P9, P10, P11, P14, P15, P16, P17, P19, P20 |
+| **`NBTFoundry/nf-gauges`** (test build, not on-car) | P1, P2, P3, P5, P9, P10, P12, P14, P15, P16, P19 | P1, P2, P4, P7, P9, P14, P17, P18, P19, P20 |
 | **`pondntw/id6-deck-mods`** (rendered preview) | P1, P3, P5, P17, P18 | P4, P7, P9, P11, P12, P14, P15 |
-| **SupraMKV `#71`** (real A90 8.8″ photos) | P2, P5, P7, P10, P11, P14, P15 | P2, P4, P5, P6, P7, P8, P9, P11, P14, P15, P17, P18, P19 |
-| **`jza80aaa/supra-live`** (`v0.8.6`, PC sim) | P3, P4, P5, P6, P10, P13, P18 | P1, P2, P4, P5, P6, P7, P9, P11, P14, P15, P16, P17, P19 |
+| **SupraMKV `#71`** (real A90 8.8″ photos) | P2, P5, P7, P10, P11, P14, P15 | P2, P4, P5, P6, P7, P8, P9, P11, P14, P15, P17, P18, P19, P20 |
+| **`jza80aaa/supra-live`** (`v0.8.6`, PC sim) | P3, P4, P5, P6, P10, P13, P18, P20 | P1, P2, P4, P5, P6, P7, P9, P11, P14, P15, P16, P17, P19, P20 |
 | **Mercedes-AMG G-meter** (OEM, text-only) | P3, P4, P9, P14, P19 | P9, P15, P19 |
 | **Porsche 718 *Maximum G-Force*** (OEM, text-only) | P3, P4, P9, P15, P19 | P7, P15 |
 | **Dual-axis bar cross** (Ferrari-style OEM, text-only) | P1, P14 | P5, P7, P11, P15 |
@@ -697,7 +704,7 @@ Third-party OEM photos and copyrighted manuals are **not** copied here.
 - SupraLink project context: [factory telemetry and UI evidence](https://github.com/kchan438/supralink/blob/main/docs/SUPRALINK_FACTORY_TELEMETRY_AND_UI.md),
   [current five-page description](https://github.com/kchan438/supralink/blob/main/native/supralink/README.md), and the
   [existing 1280 × 480 screenshots](https://github.com/kchan438/supralink/blob/main/docs/screenshots/overview.png).
-- ISO (2017). *ISO 15008:2017 — Road vehicles — Ergonomic aspects of transport information and control systems — Specifications and test procedures for in-vehicle visual presentation*. Verified preview specs: `5:1` night, `3:1` twilight/day, `2:1` sun contrast minimums; `≥20 arcmin` character height.
+- ISO (2017). *ISO 15008:2017 — Road vehicles — Ergonomic aspects of transport information and control systems — Specifications and test procedures for in-vehicle visual presentation*. Verified preview specs: `5:1` night, `3:1` twilight/day, `2:1` sun contrast minimums; `≥20 arcmin` character height; `§§4.5.4–4.5.6` stroke-width ratio (`10–20%` / `1:10–1:5`), spacing, and case.
 - Tsimhoni, O., Yoo, H., & Green, P. (1999). *Visual Demand of Driving and the Execution of Display-Intensive In-Vehicle Tasks* (UMTRI; visual occlusion across straightaways vs. curves).
 - Rasmussen, J. (1983). “Skills, Rules, and Knowledge; Signals, Signs, and Symbols, and Other Distinctions in Human Performance Models.” *IEEE Transactions on Systems, Man, and Cybernetics*, SMC-13(3), 257–266.
 - Tullis, T. S. (1983). “The Formatting of Alphanumeric Displays: A Review and Analysis.” *Human Factors*, 25(6), 657–682; and (1984) *Predicting the Usability of Alphanumeric Displays* (Ph.D. dissertation, Rice University).
