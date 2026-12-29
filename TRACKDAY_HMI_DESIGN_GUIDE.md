@@ -45,7 +45,7 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
 
 6. **Design Principle 6 — Combine heterogeneous cues inside one card with zero cue conflicts.**
    - **Source reasoning:** Wickens & Carswell (1995, pp. 482–483, 490; Stroop effect, MacLeod, 1991): combining *length + semantic color + number + badge* inside one object allows low-cost parallel reading — provided cues agree.
-   - **iDrive implementation:** Card border, numeric color, bar fill, icon color, and status banners must **always** match the reading's actual state. Never show `"OK - ALL SYSTEMS NORMAL"` over amber tiles (`CalgonDD Boost`), green wheel outlines on hot/cold tires (`CalgonDD Tyres`), or normal bars filled solid red (`Sport HUD`).
+   - **iDrive implementation:** Card border, numeric color, bar fill, icon color, and status banners must **always** match the reading's actual state. Never show `"OK - ALL SYSTEMS NORMAL"` over amber tiles (`CalgonDD Boost`), green wheel outlines on hot/cold tires (`CalgonDD Tyres`), or normal bars filled solid red (`Sport HUD`). A native `supralink` preview showed the same failure with per-segment zone coloring: a healthy `68 PSI` Oil Pressure bar lit 23 red + 2 amber + 2 green slices (~85% red) under a neutral border. Color every lit segment by the reading's overall state; zones belong on the unlit track and ticks.
 
    ![Principle 6 — Bad vs Good cue consistency](previews/principles/p06-cue-consistency.svg)
 
