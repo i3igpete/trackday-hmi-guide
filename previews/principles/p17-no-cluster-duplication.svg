@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" width="720" height="176" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="720" height="176" rx="10" fill="#070e12"/>
+  <rect x="10" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#5b2830" stroke-width="1.5"/>
+  <rect x="370" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#245c47" stroke-width="1.5"/>
+
+  <rect x="20" y="18" width="54" height="20" rx="5" fill="#5c1d26" stroke="#ff808c" stroke-width="1"/>
+  <text x="47" y="32" fill="#ff808c" font-size="11" font-weight="700" text-anchor="middle">BAD</text>
+  <text x="82" y="32" fill="#b4c5cc" font-size="11">Repeats cluster RPM / speed / gear</text>
+
+  <!-- BAD: Centre screen repeating cluster basics -->
+  <rect x="26" y="48" width="96" height="58" rx="5" fill="#0b141a" stroke="#ff808c" stroke-width="1.2"/>
+  <text x="74" y="64" fill="#ff808c" font-size="8" font-weight="700" text-anchor="middle">RPM (CLUSTER)</text>
+  <text x="74" y="92" fill="#edf4f7" font-size="22" font-weight="700" text-anchor="middle">5260</text>
+
+  <rect x="132" y="48" width="96" height="58" rx="5" fill="#0b141a" stroke="#ff808c" stroke-width="1.2"/>
+  <text x="180" y="64" fill="#ff808c" font-size="8" font-weight="700" text-anchor="middle">SPEED (CLUSTER)</text>
+  <text x="180" y="92" fill="#edf4f7" font-size="22" font-weight="700" text-anchor="middle">73</text>
+
+  <rect x="238" y="48" width="96" height="58" rx="5" fill="#0b141a" stroke="#ff808c" stroke-width="1.2"/>
+  <text x="286" y="64" fill="#ff808c" font-size="8" font-weight="700" text-anchor="middle">GEAR (CLUSTER)</text>
+  <text x="286" y="92" fill="#edf4f7" font-size="22" font-weight="700" text-anchor="middle">D3</text>
+
+  <!-- Crushed vitals strip -->
+  <rect x="26" y="114" width="308" height="24" rx="4" fill="#0b141a" stroke="#4f6b78" stroke-width="1"/>
+  <text x="38" y="130" fill="#b4c5cc" font-size="9">OIL 221&#176;F &#183; COOL 205&#176;F &#183; TRANS 208&#176;F &#183; OIL P 70</text>
+  <text x="180" y="158" fill="#b4c5cc" font-size="10" text-anchor="middle">Duplicates primary cluster; starves trackday vitals</text>
+
+  <!-- GOOD: Supplemental vitals + G-load only -->
+  <rect x="380" y="18" width="60" height="20" rx="5" fill="#113026" stroke="#4ec496" stroke-width="1"/>
+  <text x="410" y="32" fill="#4ec496" font-size="11" font-weight="700" text-anchor="middle">GOOD</text>
+  <text x="448" y="32" fill="#b4c5cc" font-size="11">Supplemental vitals &amp; G-load only</text>
+
+  <!-- Left G-plot -->
+  <rect x="386" y="48" width="92" height="90" rx="6" fill="#0b141a" stroke="#4f6b78" stroke-width="1.2"/>
+  <text x="396" y="62" fill="#b4c5cc" font-size="8" font-weight="700">G-FORCE</text>
+  <circle cx="432" cy="98" r="28" fill="none" stroke="#5a7684" stroke-width="1"/>
+  <circle cx="432" cy="98" r="18" fill="none" stroke="#9db4be" stroke-width="1.2"/>
+  <circle cx="416" cy="96" r="4.5" fill="#4ec496" stroke="#f7fbfc" stroke-width="1.2"/>
+
+  <!-- Right 2x2 vitals -->
+  <rect x="488" y="48" width="100" height="42" rx="5" fill="#0b141a" stroke="#4f6b78" stroke-width="1.2"/>
+  <text x="496" y="60" fill="#b4c5cc" font-size="7" font-weight="700">OIL TEMP</text>
+  <text x="496" y="77" fill="#edf4f7" font-size="14" font-weight="700">221 &#176;F</text>
+  <rect x="496" y="81" width="84" height="4" rx="2" fill="#1c333d"/>
+  <rect x="496" y="81" width="50" height="4" rx="2" fill="#4ec496"/>
+
+  <rect x="594" y="48" width="100" height="42" rx="5" fill="#0b141a" stroke="#4f6b78" stroke-width="1.2"/>
+  <text x="602" y="60" fill="#b4c5cc" font-size="7" font-weight="700">COOLANT</text>
+  <text x="602" y="77" fill="#edf4f7" font-size="14" font-weight="700">205 &#176;F</text>
+  <rect x="602" y="81" width="84" height="4" rx="2" fill="#1c333d"/>
+  <rect x="602" y="81" width="44" height="4" rx="2" fill="#4ec496"/>
+
+  <rect x="488" y="96" width="100" height="42" rx="5" fill="#0b141a" stroke="#4f6b78" stroke-width="1.2"/>
+  <text x="496" y="108" fill="#b4c5cc" font-size="7" font-weight="700">TRANS TEMP</text>
+  <text x="496" y="125" fill="#edf4f7" font-size="14" font-weight="700">208 &#176;F</text>
+  <rect x="496" y="129" width="84" height="4" rx="2" fill="#1c333d"/>
+  <rect x="496" y="129" width="46" height="4" rx="2" fill="#4ec496"/>
+
+  <rect x="594" y="96" width="100" height="42" rx="5" fill="#0b141a" stroke="#4f6b78" stroke-width="1.2"/>
+  <text x="602" y="108" fill="#b4c5cc" font-size="7" font-weight="700">OIL PRESS</text>
+  <text x="602" y="125" fill="#edf4f7" font-size="14" font-weight="700">70 PSI</text>
+  <rect x="602" y="129" width="84" height="4" rx="2" fill="#1c333d"/>
+  <rect x="602" y="129" width="58" height="4" rx="2" fill="#4ec496"/>
+
+  <text x="540" y="158" fill="#b4c5cc" font-size="10" text-anchor="middle">Cluster handles RPM/speed/gear; centre adds vitals</text>
+</svg>

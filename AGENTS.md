@@ -15,9 +15,9 @@ A standalone, evidence-backed **trackday telemetry HMI reference** targeting the
 | Path | Role |
 |---|---|
 | `tokens.json` | Single source of truth for palette hexes, contrast-verified state colors, `Warn`/`Critical` starting thresholds, update-rate caps, and G-meter parameters. |
-| `TRACKDAY_GAUGE_HUMAN_FACTORS.md` | **17 Design Principles** (quick-reference bullet list with *Source reasoning* + *iDrive implementation*), threshold table, optical validation checklist, and **13 aftermarket + 7 OEM** competitive reviews + matrix. |
+| `TRACKDAY_HMI_DESIGN_GUIDE.md` | **19 Design Principles** (quick-reference bullet list with *Source reasoning* + *iDrive implementation*), threshold table, optical validation checklist, and **13 aftermarket + 7 OEM** competitive reviews + matrix mapped to `P1`–`P19`. (`TRACKDAY_GAUGE_HUMAN_FACTORS.md` is a redirect stub.) |
 | `previews/trackday-gauges.html` | Self-contained, zero-dependency `1280 × 480` **Trackday all-in-one** mockup (HTML + inline JS + SVG). All preview controls sit *outside* the `<svg>` stage. |
-| `previews/principles/` | Lightweight `BAD` vs `GOOD` SVG diagrams (`p01`–`p16` present; `p17` not yet created). |
+| `previews/principles/` | Lightweight `BAD` vs `GOOD` SVG diagrams (`p01`–`p19`, all 19 principles covered). |
 | `SIGNAL_SOURCE_CATALOG.md` | Reference inventory of SupraLink diagnostic/CDS/Vehicle-service sources, cross-project alignments, and open evidence gaps. |
 | `README.md` | Short human-facing overview, disclaimer, and license links. |
 | `CONTRIBUTING.md` | PR guidelines and dual-license contributor note. |
@@ -52,7 +52,7 @@ Do **not** reverse these unless the user explicitly asks:
 
 ## Evidence, licensing, and honesty guardrails
 
-- **No fabricated citations:** Only cite standards, section numbers, and studies you actually read in the current session or that are already grounded in `TRACKDAY_GAUGE_HUMAN_FACTORS.md`. If an attachment is empty or unreadable, say so and stop.
+- **No fabricated citations:** Only cite standards, section numbers, and studies you actually read in the current session or that are already grounded in `TRACKDAY_HMI_DESIGN_GUIDE.md`. If an attachment is empty or unreadable, say so and stop.
 - **No copyrighted assets in-repo:** Never copy third-party app screenshots, OEM images, or copyrighted PDFs/standards into this public repo — link public URLs instead.
 - **Preserve open vehicle caveats:**
   - `DME 4436` oil pressure absolute-vs-gauge ambiguity is **unverified on-car**.
@@ -74,7 +74,6 @@ Before committing or reporting completion:
 
 ## Known open items
 
-- Create and embed **`previews/principles/p17-no-cluster-duplication.svg`** under Design Principle 17.
-- Live browser visual inspection of clamped bar `257 / 275` callouts and `Area slice` tail decay at `10 s` / `12 s`.
+- Live browser visual inspection of clamped bar/arc spacing and `Area slice` tail decay at `10 s` / `12 s`.
 - On-car verification of `DME 4436` (abs vs gauge) and longitudinal G sign (`BRK` vs `ACC`).
 - 6-step SAE J1757-1 parked-car optical validation photos (night, twilight, diffuse daylight, direct sun, off-axis eye cone, polarized sunglasses).

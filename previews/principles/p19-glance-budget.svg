@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" width="720" height="176" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="720" height="176" rx="10" fill="#070e12"/>
+  <rect x="10" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#5b2830" stroke-width="1.5"/>
+  <rect x="370" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#245c47" stroke-width="1.5"/>
+
+  <!-- BAD -->
+  <rect x="20" y="18" width="54" height="20" rx="5" fill="#5c1d26" stroke="#ff808c" stroke-width="1"/>
+  <text x="47" y="32" fill="#ff808c" font-size="11" font-weight="700" text-anchor="middle">BAD</text>
+  <text x="82" y="32" fill="#b4c5cc" font-size="11">Dense hunting breaks glance budget</text>
+
+  <!-- 12 uniform cramped tiles -->
+  <g fill="#0b141a" stroke="#4f6b78" stroke-width="1">
+    <rect x="26" y="46" width="72" height="22" rx="3"/><rect x="104" y="46" width="72" height="22" rx="3"/>
+    <rect x="182" y="46" width="72" height="22" rx="3"/><rect x="260" y="46" width="72" height="22" rx="3"/>
+    <rect x="26" y="72" width="72" height="22" rx="3"/><rect x="104" y="72" width="72" height="22" rx="3"/>
+    <rect x="182" y="72" width="72" height="22" rx="3"/><rect x="260" y="72" width="72" height="22" rx="3"/>
+    <rect x="26" y="98" width="72" height="22" rx="3"/><rect x="104" y="98" width="72" height="22" rx="3"/>
+    <rect x="182" y="98" width="72" height="22" rx="3"/><rect x="260" y="98" width="72" height="22" rx="3"/>
+  </g>
+  <g fill="#b4c5cc" font-size="7">
+    <text x="32" y="60">AFR 14.7</text><text x="110" y="60">IAT 124</text><text x="188" y="60">RAIL 2180</text><text x="266" y="60">FAN 42%</text>
+    <text x="32" y="86">MAP 101</text><text x="110" y="86">IGN 8.4</text><text x="188" y="86">EGT 780</text><text x="266" y="86">VOLT 14.8</text>
+    <text x="32" y="112">OIL 221</text><text x="110" y="112">COOL 251</text><text x="188" y="112">TRN 208</text><text x="266" y="112">OILP 54</text>
+  </g>
+
+  <!-- Exceeded 2.0 s glance meter -->
+  <rect x="26" y="128" width="308" height="10" rx="5" fill="#1c333d"/>
+  <rect x="26" y="128" width="268" height="10" rx="5" fill="#ff808c"/>
+  <line x1="226" y1="125" x2="226" y2="141" stroke="#f7fbfc" stroke-width="1.6"/>
+  <text x="226" y="149" fill="#b4c5cc" font-size="7" text-anchor="middle">2.0 s limit</text>
+  <text x="334" y="149" fill="#ff808c" font-size="8" font-weight="700" text-anchor="end">~2.4 s+</text>
+  <text x="180" y="159" fill="#b4c5cc" font-size="10" text-anchor="middle">Forces multi-glance hunting off-road</text>
+
+  <!-- GOOD -->
+  <rect x="380" y="18" width="60" height="20" rx="5" fill="#113026" stroke="#4ec496" stroke-width="1"/>
+  <text x="410" y="32" fill="#4ec496" font-size="11" font-weight="700" text-anchor="middle">GOOD</text>
+  <text x="448" y="32" fill="#b4c5cc" font-size="11">Single ~0.6 s straightaway glance</text>
+
+  <!-- Calm 2x2 grid with 1 clear CRIT card -->
+  <rect x="386" y="46" width="148" height="34" rx="5" fill="#0b141a" stroke="#4f6b78" stroke-width="1.2"/>
+  <text x="396" y="61" fill="#b4c5cc" font-size="8" font-weight="700">OIL TEMP</text>
+  <text x="524" y="69" fill="#edf4f7" font-size="15" font-weight="700" text-anchor="end">221</text>
+
+  <rect x="546" y="46" width="148" height="34" rx="5" fill="#0b141a" stroke="#ff808c" stroke-width="3"/>
+  <text x="556" y="61" fill="#b4c5cc" font-size="8" font-weight="700">COOLANT</text>
+  <text x="684" y="69" fill="#edf4f7" font-size="15" font-weight="700" text-anchor="end">251</text>
+
+  <rect x="386" y="86" width="148" height="34" rx="5" fill="#0b141a" stroke="#4f6b78" stroke-width="1.2"/>
+  <text x="396" y="101" fill="#b4c5cc" font-size="8" font-weight="700">TRANS TEMP</text>
+  <text x="524" y="109" fill="#edf4f7" font-size="15" font-weight="700" text-anchor="end">208</text>
+
+  <rect x="546" y="86" width="148" height="34" rx="5" fill="#0b141a" stroke="#4f6b78" stroke-width="1.2"/>
+  <text x="556" y="101" fill="#b4c5cc" font-size="8" font-weight="700">OIL PRESS</text>
+  <text x="684" y="109" fill="#edf4f7" font-size="15" font-weight="700" text-anchor="end">70</text>
+
+  <!-- Safe ~0.6 s glance meter -->
+  <rect x="386" y="128" width="308" height="10" rx="5" fill="#1c333d"/>
+  <rect x="386" y="128" width="76" height="10" rx="5" fill="#4ec496"/>
+  <line x1="586" y1="125" x2="586" y2="141" stroke="#f7fbfc" stroke-width="1.6"/>
+  <text x="586" y="149" fill="#b4c5cc" font-size="7" text-anchor="middle">2.0 s limit</text>
+  <text x="462" y="149" fill="#4ec496" font-size="8" font-weight="700" text-anchor="end">~0.6 s</text>
+  <text x="540" y="159" fill="#b4c5cc" font-size="10" text-anchor="middle">Tsimhoni et al. (1999) &#183; Van der Burg et al. (2025)</text>
+</svg>
