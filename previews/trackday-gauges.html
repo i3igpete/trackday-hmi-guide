@@ -254,22 +254,22 @@ function card(x,y,w,h,title,body,stroke=C.border,badgeText=null,badgeCol=C.muted
   return out+body;
 }
 
-// Variant A: Solid horizontal zone bar with mutually exclusive Scale labels mode
+// Variant A: Rectangular solid horizontal zone bar (flat rx="0" ends for exact tick alignment)
 function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=0,minorStep=0,labelValues=[]){
   if(missingState){
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${C.mutedTrack}" stroke="${C.border}" stroke-width="1"/>`;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.mutedTrack}" stroke="${C.border}" stroke-width="1"/>`;
   }
-  let out=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="${C.track}"/>`;
+  let out=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.track}"/>`;
   for(const z of zones){
     const a=clamp((z.from-low)/(high-low),0,1),b=clamp((z.to-low)/(high-low),0,1);
     if(b>a){
       const zx=x+w*a,zw=w*(b-a);
-      out+=`<rect x="${zx.toFixed(1)}" y="${y}" width="${zw.toFixed(1)}" height="${h}" rx="${a===0||b===1?h/2:0}" fill="${z.bg}" opacity="0.95"/>`;
+      out+=`<rect x="${zx.toFixed(1)}" y="${y}" width="${zw.toFixed(1)}" height="${h}" fill="${z.bg}" opacity="0.95"/>`;
     }
   }
   const frac=clamp((val-low)/(high-low),0,1);
   const col=mutedState?C.muted:activeBandColor(zones,val);
-  if(frac>0)out+=`<rect x="${x}" y="${y}" width="${Math.max(4,w*frac).toFixed(1)}" height="${h}" rx="${h/2}" fill="${col}"/>`;
+  if(frac>0)out+=`<rect x="${x}" y="${y}" width="${Math.max(2,w*frac).toFixed(1)}" height="${h}" fill="${col}"/>`;
   if(minorStep>0){
     for(let v=Math.ceil(low/minorStep)*minorStep;v<=high+0.001;v+=minorStep){
       const isMaj=majorStep>0&&Math.abs((v-low)/majorStep-Math.round((v-low)/majorStep))<0.01;
@@ -295,16 +295,15 @@ function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=
   return out;
 }
 
-// Variant B: Segmented bar with dense exact physical step (5°F / 2.5 PSI = 40 segs) & seam-aligned ticks
+// Variant B: Rectangular segmented bar with dense exact physical step (5°F / 2.5 PSI = 40 segs) & seam-aligned ticks
 function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=50,labelValues=[],segStep=5){
   if(missingState){
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${C.mutedTrack}" stroke="${C.border}" stroke-width="1"/>`;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.mutedTrack}" stroke="${C.border}" stroke-width="1"/>`;
   }
   const step=segStep>0?segStep:(high-low)/20;
   const segCount=Math.max(4,Math.round((high-low)/step));
   const gap=segCount>=30?1.5:2;
   const sw=(w-(segCount-1)*gap)/segCount;
-  const rx=segCount>=30?1:1.5;
   const activeCol=mutedState?C.muted:activeBandColor(zones,val);
   const litCount=clamp(Math.round((val-low)/step),0,segCount);
   let out="";
@@ -313,7 +312,7 @@ function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingS
     const segVal=low+(i+0.5)*step;
     const bgZone=zones.find((z,idx)=>idx===zones.length-1||segVal<z.to);
     const lit=i<litCount;
-    out+=`<rect x="${sx.toFixed(1)}" y="${y}" width="${sw.toFixed(1)}" height="${h}" rx="${rx}" fill="${lit?activeCol:(bgZone?bgZone.bg:C.track)}" opacity="${lit?1:0.82}"/>`;
+    out+=`<rect x="${sx.toFixed(1)}" y="${y}" width="${sw.toFixed(1)}" height="${h}" fill="${lit?activeCol:(bgZone?bgZone.bg:C.track)}" opacity="${lit?1:0.82}"/>`;
   }
   // Major ticks aligned cleanly on segment seams (low + k*majorStep)
   if(majorStep>0){
