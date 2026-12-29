@@ -36,8 +36,8 @@ svg text{font-variant-numeric:tabular-nums}
   <div class="controls" aria-label="Mockup controls">
     <label for="state">State
       <select id="state">
-        <option value="warmup">Warmup (cold)</option>
         <option value="normal" selected>On-track operating</option>
+        <option value="warmup">Warmup (cold)</option>
         <option value="caution">Warn / Critical examples</option>
         <option value="stale">Stale sample</option>
         <option value="missing">No data</option>
@@ -54,8 +54,8 @@ svg text{font-variant-numeric:tabular-nums}
     </label>
     <label for="slabels">Scale labels
       <select id="slabels">
-        <option value="off" selected>Endpoints only</option>
-        <option value="major">Major ticks (≥16 px)</option>
+        <option value="major" selected>Major ticks (16 px CSS / ~11 px cap)</option>
+        <option value="off">Endpoints only</option>
       </select>
     </label>
     <label for="glayout">G layout
@@ -92,7 +92,7 @@ svg text{font-variant-numeric:tabular-nums}
     <span class="swatch"><span class="dot" style="background:var(--red)"></span>Red — Critical</span>
     <span class="swatch"><span class="dot" style="background:#b4c5cc"></span>Muted — Stale / No data</span>
   </div>
-  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58 mapped-cooling, HP Academy, ZF 8HP51, and paddock guidance (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F — intentionally above B58 221–230°F Eco/cruise targets to avoid false alarms, tighten to 221°F only on custom 85–90°C track maps; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;21.8 PSI or RPM/temp floor, warn within +5 PSI; <code>DME 4436</code> abs-vs-gauge caveat still open — do not treat oil-pressure floor as validated until verified on-car). Production apps should gate high-coolant alerts on running/speed state to suppress pit-lane heat-soak alarms. Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Scale labels compare sparse endpoints and major ticks. G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
+  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58 mapped-cooling, HP Academy, ZF 8HP51, and paddock guidance (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F — intentionally above B58 221–230°F Eco/cruise targets to avoid false alarms, tighten to 221°F only on custom 85–90°C track maps; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;21.8 PSI or RPM/temp floor, warn within +5 PSI; <code>DME 4436</code> abs-vs-gauge caveat still open — do not treat oil-pressure floor as validated until verified on-car). Production apps should gate high-coolant alerts on running/speed state to suppress pit-lane heat-soak alarms. Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Scale labels default to major ticks (16 px CSS / ~11 px cap height) and can be compared against sparse endpoints. Segmented mode uses 40 slices across all 4 cards (5°F temps, 2.5 PSI oil pressure). G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
 </main>
 <script>
 const C={
@@ -102,7 +102,7 @@ const C={
   ringMinor:"#5a7684",ringMajor:"#9db4be",crosshair:"#62818f",tickMinor:"#62818f",needle:"#ff7a29"
 };
 
-let state="normal",gstyle="solid",slabels="off",glayout="rings",tracer="ribbon",persistence="long";
+let state="normal",gstyle="solid",slabels="major",glayout="rings",tracer="ribbon",persistence="long";
 
 // Shared thresholds (°F, PSI) — synced with tokens.json (inclusive >= warn / >= crit)
 const COLD_F=176;           // 80 °C (HPA cold moisture/fuel floor)
@@ -152,7 +152,7 @@ function gColor(magnitude,stale=false){
   if(magnitude<=0.90)return C.blue;
   if(magnitude>=1.00)return C.green;
   const amount=(magnitude-0.90)/0.10;
-  const a=[55,202,250],b=[73,184,141];
+  const a=[55,202,250],b=[78,196,150];
   return "#"+a.map((v,i)=>Math.round(v+(b[i]-v)*amount).toString(16).padStart(2,"0")).join("");
 }
 
@@ -239,8 +239,10 @@ function tempZones(crit,warn){
 }
 
 function readout(x,y,valText,unit,size,color,missingTag=false){
-  const u=(!missingTag&&unit)?`<tspan dx="8" fill="${C.muted}" font-size="19" font-weight="600">${esc(unit)}</tspan>`:"";
-  return `<text x="${x}" y="${y}" fill="${color}" font-size="${Math.max(size,16)}" font-weight="700">${esc(valText)}${u}</text>`;
+  const numRightX=x+90;
+  let out=`<text x="${numRightX}" y="${y}" fill="${color}" font-size="${Math.max(size,16)}" font-weight="700" text-anchor="end">${esc(valText)}</text>`;
+  if(!missingTag&&unit)out+=`<text x="${numRightX+10}" y="${y}" fill="${C.muted}" font-size="19" font-weight="600" text-anchor="start">${esc(unit)}</text>`;
+  return out;
 }
 
 function card(x,y,w,h,title,body,stroke=C.border,badgeText=null,badgeCol=C.muted,strokeWidth=1.8){
@@ -293,7 +295,7 @@ function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=
   return out;
 }
 
-// Variant B: Segmented bar with dense exact physical step (5°F / 5 PSI) & seam-aligned ticks
+// Variant B: Segmented bar with dense exact physical step (5°F / 2.5 PSI = 40 segs) & seam-aligned ticks
 function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=50,labelValues=[],segStep=5){
   if(missingState){
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${C.mutedTrack}" stroke="${C.border}" stroke-width="1"/>`;
@@ -470,7 +472,7 @@ function drawGCross(cx,cy,radius,snap){
   // Subtle center crosshair
   s+=ln(cx-12,cy,cx+12,cy,C.crosshair,1.4)+ln(cx,cy-12,cx,cy+12,C.crosshair,1.4);
   if(missing){
-    s+=t(cx,cy,"NO DATA",16,C.muted,700,"middle");
+    s+=r(cx-46,cy-15,92,28,C.panel,C.border,6)+t(cx,cy+5,"NO DATA",16,C.muted,700,"middle");
     return s;
   }
   const axes=[
@@ -577,7 +579,7 @@ function drawGPlot(cx,cy,radius,snap){
 
   const missing=snap.missingKey==="lateral",stale=snap.staleKey==="lateral";
   if(missing){
-    s+=t(cx,cy,"NO DATA",17,C.muted,700,"middle");
+    s+=r(cx-48,cy-15,96,28,C.panel,C.border,6)+t(cx,cy+5,"NO DATA",17,C.muted,700,"middle");
     return s;
   }
   const pts=gTrail(snap);
@@ -698,7 +700,7 @@ function trackdayPage(snap){
     {from:floor,to:floor+OILP_RESERVE_PSI,fg:C.amber,bg:C.amberDim},
     {from:floor+OILP_RESERVE_PSI,to:100,fg:C.green,bg:C.greenDim}
   ],[{value:floor,color:C.red},{value:floor+OILP_RESERVE_PSI,color:C.amber}],
-  opCap,opCol,{majorStep:20,minorStep:10,segStep:5,barLabels:[0,20,40,60,80,100]});
+  opCap,opCol,{majorStep:20,minorStep:10,segStep:2.5,barLabels:[0,20,40,60,80,100]});
   return s;
 }
 
@@ -709,7 +711,7 @@ function render(){
   const gNames={solid:"SOLID BAR",segmented:"SEGMENTED",["arc-fill"]:"ARC FILL",["arc-ptr"]:"ARC CHEVRON",["arc-needle"]:"ANALOG NEEDLE"};
   const glNames={rings:"CLEAN RINGS",cardinal:"CARDINAL PEAKS",cross:"BAR CROSS"};
   const tNames={line:"LINE",dots:"DOTS",ribbon:"RIBBON",slice:"AREA SLICE"};
-  const lblName={off:"ENDPOINTS",major:"MAJOR ≥16 PX"}[slabels]||"ENDPOINTS";
+  const lblName={off:"ENDPOINTS",major:"MAJOR (16 PX CSS / ~11 PX CAP)"}[slabels]||"MAJOR (16 PX CSS / ~11 PX CAP)";
   const gDesc=glayout==="cross"?`${glNames[glayout]} · AXIS PEAKS`:`${glNames[glayout]} · ${tNames[tracer]} (${persistence.toUpperCase()})`;
   document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Labels: ${lblName} · G: ${gDesc}`;
   const notes={
