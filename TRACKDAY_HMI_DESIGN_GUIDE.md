@@ -15,7 +15,7 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
 
 1. **Design Principle 1 — Match gauge form to the driver's question (bars/semicircles over full circles).**
    - **Source reasoning:** Liu & Shen (2025) found horizontal bars and semicircles outperformed full circular dials in timed reading; adding a pointer on top of a progress bar did not improve accuracy further. NHTSA DOT HS 812 360 matches analog/graded forms to range/trend and digits to exact values.
-   - **iDrive implementation:** Default to a **prominent numeric readout + one simple horizontal bar** (or semicircle where footprint favors it, e.g., Overview boost). Avoid ~260–270° circular dials for quick-check engine vitals. Use sparse ticks (endpoints + key limits only) and do not layer a redundant needle on top of a filled bar.
+   - **iDrive implementation:** Default to a **prominent numeric readout + one simple rectangular horizontal bar** (flat `rx="0"` ends — rounded pill caps on a `20 px` bar introduce `~6°F` / `~3 PSI` of curvature ambiguity against vertical ticks and `Warn`/`Crit` markers; `arc-fill` likewise uses `stroke-linecap="butt"`). Use semicircles only where footprint favors them (e.g., Overview boost). Avoid ~260–270° circular dials for quick-check engine vitals. Use numbered major ticks (`Major ticks` default; note `16 px` CSS ≈ `11.2 px` cap height vs `MIL-STD-1472H` `10'` @ `700–800 mm`) and do not layer a redundant needle on top of a filled bar.
 
    ![Principle 1 — Bad vs Good gauge form](previews/principles/p01-form.svg)
 
@@ -99,7 +99,7 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
 
 14. **Design Principle 14 — Enforce scale, axis, and decay integrity across compared gauges.**
     - **Source reasoning:** FAA HF-STD-001B **§5.6.3.3.1.9** (*identical comparison scales*, p. 280), **§5.6.3.3.1.11** (*linear scales*, p. 280), **§5.6.3.3.1.15–17** (*numbered major ticks, ≤12 major divisions / ≤10 subdivisions, zero origin*, p. 281), **§5.6.3.3.1.5** (*explicit axis break when omitting zero*, p. 280), **§5.6.2.7.2 / 5.6.2.7.5 / 5.6.2.7.7** (*no leading zeros, task-needed significant digits, upright numbers*, p. 262), and **§5.6.3.4.3.4** (*remove old data points after a fixed period*, p. 288).
-    - **iDrive implementation:** Share identical **`100–300°F`** / **`5°F`-slice** scales and `50°F` major ticks across Oil, Coolant, and Trans Temp (explicitly documenting the truncated `100°F` track-range origin as an intentional automotive exception per `§5.6.3.3.1.5`). Keep all numbers upright and suppress leading zeros. Expire old G-meter points automatically (`0.5–12 s` decaying **Area slice** / trail) rather than locking in permanent curb-bump rings.
+    - **iDrive implementation:** Share identical **`100–300°F`** / **`5°F`-slice** scales and `50°F` major ticks across Oil, Coolant, and Trans Temp (explicitly documenting the truncated `100°F` track-range origin as an intentional automotive exception per `§5.6.3.3.1.5`). In segmented mode, give Oil Pressure **`2.5 PSI` slices (`40` uniform slices across all 4 cards)** so the `+5 PSI` warning reserve renders 2 full amber slices rather than 1. Keep all numbers upright and suppress leading zeros. Expire old G-meter points automatically (`0.5–12 s` decaying **Area slice** / trail) rather than locking in permanent curb-bump rings.
 
     ![Principle 14 — Bad vs Good scale and decay integrity](previews/principles/p14-scale-decay.svg)
 

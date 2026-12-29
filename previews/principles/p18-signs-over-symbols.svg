@@ -39,10 +39,10 @@
   <text x="674" y="100" fill="#ff808c" font-size="10" font-weight="600" text-anchor="end">Warn &lt;65 &#183; Crit &lt;60</text>
 
   <!-- Bar with dynamic floor ticks -->
-  <rect x="408" y="112" width="160" height="12" rx="6" fill="#5c1d26"/>
+  <rect x="408" y="112" width="160" height="12" fill="#5c1d26"/>
   <rect x="568" y="112" width="16" height="12" fill="#473413"/>
-  <rect x="584" y="112" width="90" height="12" rx="6" fill="#143c2f"/>
-  <rect x="408" y="112" width="144" height="12" rx="6" fill="#ff808c"/>
+  <rect x="584" y="112" width="90" height="12" fill="#143c2f"/>
+  <rect x="408" y="112" width="144" height="12" fill="#ff808c"/>
   <line x1="568" y1="108" x2="568" y2="128" stroke="#ff808c" stroke-width="2.2"/>
   <line x1="584" y1="108" x2="584" y2="128" stroke="#ffbd4a" stroke-width="2.2"/>
 

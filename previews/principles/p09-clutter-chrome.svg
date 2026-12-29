@@ -29,10 +29,10 @@
   <rect x="398" y="56" width="136" height="80" rx="6" fill="#0b141a" stroke="#2c4450"/>
   <text x="412" y="74" fill="#b4c5cc" font-size="9" font-weight="700">OIL TEMP</text>
   <text x="412" y="106" fill="#49b88d" font-size="24" font-weight="700">221 &#176;F</text>
-  <rect x="412" y="114" width="108" height="9" rx="4" fill="#49b88d"/>
+  <rect x="412" y="114" width="108" height="9" fill="#49b88d"/>
   <rect x="546" y="56" width="136" height="80" rx="6" fill="#0b141a" stroke="#2c4450"/>
   <text x="560" y="74" fill="#b4c5cc" font-size="9" font-weight="700">COOLANT</text>
   <text x="560" y="106" fill="#49b88d" font-size="24" font-weight="700">205 &#176;F</text>
-  <rect x="560" y="114" width="108" height="9" rx="4" fill="#49b88d"/>
+  <rect x="560" y="114" width="108" height="9" fill="#49b88d"/>
   <text x="540" y="159" fill="#b4c5cc" font-size="9" text-anchor="middle">Full display height reserved for live telemetry</text>
 </svg>

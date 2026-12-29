@@ -24,8 +24,8 @@
   </g>
 
   <!-- Exceeded 2.0 s glance meter -->
-  <rect x="26" y="128" width="308" height="10" rx="5" fill="#1c333d"/>
-  <rect x="26" y="128" width="268" height="10" rx="5" fill="#ff808c"/>
+  <rect x="26" y="128" width="308" height="10" fill="#1c333d"/>
+  <rect x="26" y="128" width="268" height="10" fill="#ff808c"/>
   <line x1="226" y1="125" x2="226" y2="141" stroke="#f7fbfc" stroke-width="1.6"/>
   <text x="226" y="149" fill="#b4c5cc" font-size="7" text-anchor="middle">2.0 s limit</text>
   <text x="334" y="149" fill="#ff808c" font-size="8" font-weight="700" text-anchor="end">~2.4 s+</text>
@@ -54,8 +54,8 @@
   <text x="684" y="109" fill="#edf4f7" font-size="15" font-weight="700" text-anchor="end">70</text>
 
   <!-- Safe ~0.6 s glance meter -->
-  <rect x="386" y="128" width="308" height="10" rx="5" fill="#1c333d"/>
-  <rect x="386" y="128" width="76" height="10" rx="5" fill="#4ec496"/>
+  <rect x="386" y="128" width="308" height="10" fill="#1c333d"/>
+  <rect x="386" y="128" width="76" height="10" fill="#4ec496"/>
   <line x1="586" y1="125" x2="586" y2="141" stroke="#f7fbfc" stroke-width="1.6"/>
   <text x="586" y="149" fill="#b4c5cc" font-size="7" text-anchor="middle">2.0 s limit</text>
   <text x="462" y="149" fill="#4ec496" font-size="8" font-weight="700" text-anchor="end">~0.6 s</text>

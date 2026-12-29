@@ -25,12 +25,12 @@
   <rect x="386" y="48" width="148" height="90" rx="6" fill="#0b141a" stroke="#334c58"/>
   <text x="400" y="69" fill="#b4c5cc" font-size="9" font-weight="700">OIL TEMP</text>
   <text x="400" y="106" fill="#49b88d" font-size="26" font-weight="700">221 &#176;F</text>
-  <rect x="400" y="116" width="120" height="8" rx="4" fill="#49b88d"/>
+  <rect x="400" y="116" width="120" height="8" fill="#49b88d"/>
   <rect x="546" y="48" width="148" height="90" rx="6" fill="#0b141a" stroke="#ffbd4a" stroke-width="1.6"/>
   <text x="560" y="69" fill="#b4c5cc" font-size="9" font-weight="700">COOLANT</text>
   <rect x="640" y="56" width="44" height="17" rx="4" fill="#473413" stroke="#ffbd4a"/>
   <text x="662" y="68" fill="#ffbd4a" font-size="8" font-weight="700" text-anchor="middle">WARN</text>
   <text x="560" y="106" fill="#ffbd4a" font-size="26" font-weight="700">242 &#176;F</text>
-  <rect x="560" y="116" width="120" height="8" rx="4" fill="#ffbd4a"/>
+  <rect x="560" y="116" width="120" height="8" fill="#ffbd4a"/>
   <text x="540" y="158" fill="#b4c5cc" font-size="10" text-anchor="middle">HF-STD-001B &#167;5.6.14.2.6.2 &#183; &#167;5.6.2.5.7.3</text>
 </svg>

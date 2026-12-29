@@ -9,11 +9,11 @@
   <text x="82" y="32" fill="#b4c5cc" font-size="11">Mismatched scales + frozen bump ring</text>
   <rect x="26" y="48" width="184" height="90" rx="6" fill="#0b141a" stroke="#334c58"/>
   <text x="36" y="66" fill="#b4c5cc" font-size="8" font-weight="700">OIL (40&#8211;310 &#176;F)</text>
-  <rect x="36" y="72" width="164" height="10" rx="2" fill="#1c333d"/>
-  <rect x="36" y="72" width="118" height="10" rx="2" fill="#49b88d"/>
+  <rect x="36" y="72" width="164" height="10" fill="#1c333d"/>
+  <rect x="36" y="72" width="118" height="10" fill="#49b88d"/>
   <text x="36" y="102" fill="#b4c5cc" font-size="8" font-weight="700">COOLANT (100&#8211;260 &#176;F)</text>
-  <rect x="36" y="108" width="164" height="10" rx="2" fill="#1c333d"/>
-  <rect x="36" y="108" width="108" height="10" rx="2" fill="#49b88d"/>
+  <rect x="36" y="108" width="164" height="10" fill="#1c333d"/>
+  <rect x="36" y="108" width="108" height="10" fill="#49b88d"/>
   <text x="36" y="131" fill="#9aadb5" font-size="8">Different bar step per gauge</text>
   <rect x="220" y="48" width="114" height="90" rx="6" fill="#0b141a" stroke="#334c58"/>
   <circle cx="277" cy="93" r="32" fill="none" stroke="#3f5966"/>
@@ -24,11 +24,11 @@
   <text x="448" y="32" fill="#b4c5cc" font-size="11">Unified 100&#8211;300 &#176;F + decaying slice</text>
   <rect x="386" y="48" width="184" height="90" rx="6" fill="#0b141a" stroke="#334c58"/>
   <text x="396" y="66" fill="#b4c5cc" font-size="8" font-weight="700">OIL (100&#8211;300 &#176;F &#183; 5&#176; steps)</text>
-  <rect x="396" y="72" width="164" height="10" rx="2" fill="#1c333d"/>
-  <rect x="396" y="72" width="99" height="10" rx="2" fill="#49b88d"/>
+  <rect x="396" y="72" width="164" height="10" fill="#1c333d"/>
+  <rect x="396" y="72" width="99" height="10" fill="#49b88d"/>
   <text x="396" y="102" fill="#b4c5cc" font-size="8" font-weight="700">COOLANT (100&#8211;300 &#176;F &#183; 5&#176; steps)</text>
-  <rect x="396" y="108" width="164" height="10" rx="2" fill="#1c333d"/>
-  <rect x="396" y="108" width="86" height="10" rx="2" fill="#49b88d"/>
+  <rect x="396" y="108" width="164" height="10" fill="#1c333d"/>
+  <rect x="396" y="108" width="86" height="10" fill="#49b88d"/>
   <text x="396" y="131" fill="#b4c5cc" font-size="8">100 &#183; 150 &#183; 200 &#183; 250 &#183; 300</text>
   <rect x="580" y="48" width="114" height="90" rx="6" fill="#0b141a" stroke="#334c58"/>
   <circle cx="637" cy="93" r="32" fill="none" stroke="#8ea4ae"/>
