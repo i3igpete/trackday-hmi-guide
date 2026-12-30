@@ -30,7 +30,7 @@ svg text{font-variant-numeric:tabular-nums}
   <header>
     <div>
       <h1>Trackday all-in-one mockup</h1>
-      <p>1280 × 480 concept · 6 gauge styles × 3 G-meter layouts × optional major scale labels · principles 1–20</p>
+      <p>1280 × 480 concept · 6 gauge styles × 3 G-meter layouts · major scale ticks · principles 1–20</p>
     </div>
   </header>
   <div class="controls" aria-label="Mockup controls">
@@ -52,18 +52,6 @@ svg text{font-variant-numeric:tabular-nums}
         <option value="arc-ptr">D · Semicircle chevron + ticks</option>
         <option value="arc-needle">E · Semicircle + analog needle</option>
         <option value="whisker">F · Whisker bar + chevron (Garmin-style)</option>
-      </select>
-    </label>
-    <label for="slabels">Scale labels
-      <select id="slabels">
-        <option value="major" selected>Major ticks (16 px CSS / ~11 px cap)</option>
-        <option value="off">Endpoints only</option>
-      </select>
-    </label>
-    <label for="opmode">Oil P scale
-      <select id="opmode">
-        <option value="static" selected>Static &lt;35 / &lt;45 PSI (idle-gated)</option>
-        <option value="margin">Margin vs floor (−10..+25)</option>
       </select>
     </label>
     <label for="glayout">G layout
@@ -100,7 +88,7 @@ svg text{font-variant-numeric:tabular-nums}
     <span class="swatch"><span class="dot" style="background:var(--red)"></span>Red — Critical</span>
     <span class="swatch"><span class="dot" style="background:#b4c5cc"></span>Muted — Stale / No data</span>
   </div>
-  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58 mapped-cooling, HP Academy, ZF 8HP51, and paddock guidance (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F — intentionally above B58 221–230°F Eco/cruise targets to avoid false alarms, tighten to 221°F only on custom 85–90°C track maps; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;10 PSI/1,000 RPM clamped 15–50 PSI, warn within +10 PSI [25–60 PSI] — HPA rule of thumb; verify against real hot logs and confirm <code>DME 4436</code> abs-vs-gauge on-car before shipping). Production apps should gate high-coolant alerts on running/speed state to suppress pit-lane heat-soak alarms. Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Scale labels default to major ticks (16 px CSS / ~11 px cap height) and can be compared against sparse endpoints. Segmented mode uses 40 slices across all 4 cards (5°F temps, 2.5 PSI oil pressure). G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
+  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58 mapped-cooling, HP Academy, ZF 8HP51, and paddock guidance (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F — intentionally above B58 221–230°F Eco/cruise targets to avoid false alarms, tighten to 221°F only on custom 85–90°C track maps; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure static crit &lt;35 PSI / warn &lt;45 PSI on 0–100 PSI, idle-gated &lt;2,000 RPM as muted gray <code>IDLE</code> — confirm <code>DME 4436</code> abs-vs-gauge and log hot baseline on-car before shipping). Production apps should gate high-coolant alerts on running/speed state to suppress pit-lane heat-soak alarms. Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Major scale ticks are always shown (16 px CSS / ~11 px cap height). Segmented mode uses 40 slices across all 4 cards (5°F temps, 2.5 PSI oil pressure). G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
 </main>
 <script>
 const C={
@@ -110,7 +98,7 @@ const C={
   ringMinor:"#5a7684",ringMajor:"#9db4be",crosshair:"#62818f",tickMinor:"#62818f",needle:"#ff7a29"
 };
 
-let state="normal",gstyle="solid",slabels="major",opmode="static",glayout="rings",tracer="ribbon",persistence="long";
+let state="normal",gstyle="solid",glayout="rings",tracer="ribbon",persistence="long";
 
 // Shared thresholds (°F, PSI) — synced with tokens.json (inclusive >= warn / >= crit)
 const COLD_F=176;           // 80 °C (HPA cold moisture/fuel floor)
@@ -123,13 +111,6 @@ const TRANS_CRIT_F=248;     // 120 °C (oxidation margin ahead of ~130–145 °C
 const OILP_STATIC_CRIT_PSI=35;  // balanced static Critical (<35 PSI, RPM >= 2,000)
 const OILP_STATIC_WARN_PSI=45;  // balanced static Warn (<45 PSI, RPM >= 2,000)
 const OILP_IDLE_GATE_RPM=2000;  // suppress alert checking below 2,000 RPM (muted gray IDLE)
-const OILP_FLOOR_PSI=15;        // dynamic-mode idle critical floor (HPA rule of thumb)
-const OILP_RESERVE_PSI=10;      // dynamic-mode warn reserve (+10 PSI)
-
-function oilPressureFloor(rpm){
-  // 10 PSI per 1,000 RPM, clamped 15–50 PSI (Crit <15..50, Warn <25..60 PSI)
-  return clamp(rpm*0.01,OILP_FLOOR_PSI,50);
-}
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -142,12 +123,6 @@ function fluidColor(f,crit,warn=null){
   if(f<COLD_F)return C.blue;
   if(f>=crit)return C.red;
   if(warn!==null&&f>=warn)return C.amber;
-  return C.green;
-}
-function oilpColor(psi,rpm){
-  const floor=oilPressureFloor(rpm);
-  if(psi<floor)return C.red;
-  if(psi<floor+OILP_RESERVE_PSI)return C.amber;
   return C.green;
 }
 function statusBadgeFor(col,stale=false,missing=false){
@@ -298,16 +273,13 @@ function zoneBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=
     const f=clamp((m.value-low)/(high-low),0,1),mx=x+w*f;
     out+=ln(mx.toFixed(1),y-4,mx.toFixed(1),y+h+4,m.color||C.white,2.4);
   }
-  if(slabels==="major"&&labelValues.length){
+  if(labelValues.length){
     for(const v of labelValues){
       const f=clamp((v-low)/(high-low),0,1);
       const lx=x+w*f;
       const anchor=f<=0.04?"start":f>=0.96?"end":"middle";
       out+=t(lx.toFixed(1),y+h+24,String(v),16,C.muted,500,anchor);
     }
-  }else{
-    out+=t(x,y+h+23,String(low),16,C.muted,500,"start");
-    out+=t(x+w,y+h+23,String(high),16,C.muted,500,"end");
   }
   return out;
 }
@@ -343,16 +315,13 @@ function segmentedBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingS
     const f=clamp((m.value-low)/(high-low),0,1),mx=x+w*f;
     out+=ln(mx.toFixed(1),y-4,mx.toFixed(1),y+h+5,m.color||C.white,2.6);
   }
-  if(slabels==="major"&&labelValues.length){
+  if(labelValues.length){
     for(const v of labelValues){
       const f=clamp((v-low)/(high-low),0,1);
       const lx=x+w*f;
       const anchor=f<=0.04?"start":f>=0.96?"end":"middle";
       out+=t(lx.toFixed(1),y+h+24,String(v),16,C.muted,500,anchor);
     }
-  }else{
-    out+=t(x,y+h+23,String(low),16,C.muted,500,"start");
-    out+=t(x+w,y+h+23,String(high),16,C.muted,500,"end");
   }
   return out;
 }
@@ -407,8 +376,8 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
     const p1=pt(m.value,radius-sw/2-3),p2=pt(m.value,radius+sw/2+4);
     out+=ln(p1.x.toFixed(1),p1.y.toFixed(1),p2.x.toFixed(1),p2.y.toFixed(1),m.color||C.white,2.8);
   }
-  // Scale labels: Major ticks vs Endpoints
-  if(slabels==="major"&&labelValues.length){
+  // Major scale labels outside arc
+  if(labelValues.length){
     const labRad=radius+sw/2+(isNeedle?19:mode==="ptr"?18:19);
     for(const v of labelValues){
       const p=pt(v,labRad);
@@ -416,10 +385,6 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
       const dy=p.f<0.12||p.f>0.88?5:4;
       out+=t(p.x.toFixed(1),(p.y+dy).toFixed(1),String(v),16,C.muted,500,anchor);
     }
-  }else{
-    const pL=pt(low,radius),pR=pt(high,radius);
-    out+=t((pL.x-12).toFixed(1),(pL.y+5).toFixed(1),String(low),16,C.muted,500,"end");
-    out+=t((pR.x+12).toFixed(1),(pR.y+5).toFixed(1),String(high),16,C.muted,500,"start");
   }
   // Variant D: bold inner-rim white chevron pointing outward into the band (clear of outer numbers!)
   if(mode==="ptr"){
@@ -484,17 +449,14 @@ function whiskerBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingSta
     const f=clamp((m.value-low)/(high-low),0,1),mx=x+w*f;
     out+=ln(mx.toFixed(1),bandY-5,mx.toFixed(1),bandY+bandH+5,m.color||C.white,2.4);
   }
-  // Scale labels (aligned with Variants A & B)
-  if(slabels==="major"&&labelValues.length){
+  // Major scale labels (aligned with Variants A & B)
+  if(labelValues.length){
     for(const v of labelValues){
       const f=clamp((v-low)/(high-low),0,1);
       const lx=x+w*f;
       const anchor=f<=0.04?"start":f>=0.96?"end":"middle";
       out+=t(lx.toFixed(1),y+h+24,String(v),16,C.muted,500,anchor);
     }
-  }else{
-    out+=t(x,y+h+23,String(low),16,C.muted,500,"start");
-    out+=t(x+w,y+h+23,String(high),16,C.muted,500,"end");
   }
   // Bold downward chevron pointer (white when normal/cold, amber/red when Warn/Crit so cues agree per P6)
   const frac=clamp((val-low)/(high-low),0,1);
@@ -764,29 +726,15 @@ function trackdayPage(snap){
     tempZones(TRANS_CRIT_F,TRANS_WARN_F),[{value:COLD_F,color:C.blue},{value:TRANS_WARN_F,color:C.amber},{value:TRANS_CRIT_F,color:C.red}],
     "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
 
-  if(opmode==="static"){
-    const idleGated=snap.rpm<OILP_IDLE_GATE_RPM;
-    const sCol=snap.oilp<OILP_STATIC_CRIT_PSI?C.red:snap.oilp<OILP_STATIC_WARN_PSI?C.amber:C.green;
-    const opCap=idleGated?`Alerts paused <${OILP_IDLE_GATE_RPM.toLocaleString("en-US")} RPM`:`Warn <${OILP_STATIC_WARN_PSI} · Crit <${OILP_STATIC_CRIT_PSI} PSI`;
-    s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",snap.oilp,0,100,[
-      {from:0,to:OILP_STATIC_CRIT_PSI,fg:C.red,bg:C.redDim},
-      {from:OILP_STATIC_CRIT_PSI,to:OILP_STATIC_WARN_PSI,fg:C.amber,bg:C.amberDim},
-      {from:OILP_STATIC_WARN_PSI,to:100,fg:C.green,bg:C.greenDim}
-    ],[{value:OILP_STATIC_CRIT_PSI,color:C.red},{value:OILP_STATIC_WARN_PSI,color:C.amber}],
-    opCap,idleGated?C.muted:sCol,{idle:idleGated,majorStep:20,minorStep:10,segStep:2.5,barLabels:[0,20,40,60,80,100]});
-  }else{
-    const floor=oilPressureFloor(snap.rpm);
-    const opCol=oilpColor(snap.oilp,snap.rpm);
-    const margin=snap.oilp-floor;
-    const mStr=(margin>=0?"+":"−")+Math.abs(margin).toFixed(0);
-    const opCap=`Margin ${mStr} PSI (Crit <${floor.toFixed(0)} · Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)})`;
-    s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",margin,-10,25,[
-      {from:-10,to:0,fg:C.red,bg:C.redDim},
-      {from:0,to:OILP_RESERVE_PSI,fg:C.amber,bg:C.amberDim},
-      {from:OILP_RESERVE_PSI,to:25,fg:C.green,bg:C.greenDim}
-    ],[{value:0,color:C.red},{value:OILP_RESERVE_PSI,color:C.amber}],
-    opCap,opCol,{majorStep:10,minorStep:5,segStep:1,barLabels:[-10,0,10,25]});
-  }
+  const idleGated=snap.rpm<OILP_IDLE_GATE_RPM;
+  const sCol=snap.oilp<OILP_STATIC_CRIT_PSI?C.red:snap.oilp<OILP_STATIC_WARN_PSI?C.amber:C.green;
+  const opCap=idleGated?`Alerts paused <${OILP_IDLE_GATE_RPM.toLocaleString("en-US")} RPM`:`Warn <${OILP_STATIC_WARN_PSI} · Crit <${OILP_STATIC_CRIT_PSI} PSI`;
+  s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",snap.oilp,0,100,[
+    {from:0,to:OILP_STATIC_CRIT_PSI,fg:C.red,bg:C.redDim},
+    {from:OILP_STATIC_CRIT_PSI,to:OILP_STATIC_WARN_PSI,fg:C.amber,bg:C.amberDim},
+    {from:OILP_STATIC_WARN_PSI,to:100,fg:C.green,bg:C.greenDim}
+  ],[{value:OILP_STATIC_CRIT_PSI,color:C.red},{value:OILP_STATIC_WARN_PSI,color:C.amber}],
+  opCap,idleGated?C.muted:sCol,{idle:idleGated,majorStep:20,minorStep:10,segStep:2.5,barLabels:[0,20,40,60,80,100]});
   return s;
 }
 
@@ -797,10 +745,8 @@ function render(){
   const gNames={solid:"SOLID BAR",segmented:"SEGMENTED",["arc-fill"]:"ARC FILL",["arc-ptr"]:"ARC CHEVRON",["arc-needle"]:"ANALOG NEEDLE",whisker:"WHISKER + CHEVRON"};
   const glNames={rings:"CLEAN RINGS",cardinal:"CARDINAL PEAKS",cross:"BAR CROSS"};
   const tNames={line:"LINE",dots:"DOTS",ribbon:"RIBBON",slice:"AREA SLICE"};
-  const lblName={off:"ENDPOINTS",major:"MAJOR (16 PX CSS / ~11 PX CAP)"}[slabels]||"MAJOR (16 PX CSS / ~11 PX CAP)";
   const gDesc=glayout==="cross"?`${glNames[glayout]} · AXIS PEAKS`:`${glNames[glayout]} · ${tNames[tracer]} (${persistence.toUpperCase()})`;
-  const opName=opmode==="static"?"STATIC <35/<45":"MARGIN";
-  document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Labels: ${lblName} · Oil P: ${opName} · G: ${gDesc}`;
+  document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Oil P: <35/<45 PSI (IDLE <2k) · G: ${gDesc}`;
   const notes={
     warmup:"Warmup (<176°F blue) · G underdriving (blue)",
     idle:"Idle (700 RPM): Oil Pressure muted gray + IDLE badge (alert paused <2,000 RPM; live white digit)",
@@ -815,12 +761,10 @@ function render(){
   document.querySelector("#persistence-wrap").classList.toggle("disabled",isCross);
 }
 
-["state","gstyle","slabels","opmode","glayout","tracer","persistence"].forEach(id=>{
+["state","gstyle","glayout","tracer","persistence"].forEach(id=>{
   document.querySelector("#"+id).addEventListener("change",e=>{
     if(id==="state")state=e.target.value;
     else if(id==="gstyle")gstyle=e.target.value;
-    else if(id==="slabels")slabels=e.target.value;
-    else if(id==="opmode")opmode=e.target.value;
     else if(id==="glayout")glayout=e.target.value;
     else if(id==="tracer")tracer=e.target.value;
     else if(id==="persistence")persistence=e.target.value;
