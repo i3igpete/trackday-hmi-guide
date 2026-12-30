@@ -261,13 +261,13 @@ Use the same color meaning across every page so a glance transfers directly:
 | Trans Temp (`DME 4650`, 8HP51) | `<176°F` (`80°C`) | `176–229°F` | `230°F` (`110°C`) | `248°F` (`120°C`) | `zf.com` + 8HP + `value_limits.h` |
 | Radiator Outlet (`DME 5890`) | `<140°F` | `140–219°F` | — | `220°F` | `value_limits.h` |
 | Intake Air (`DME 580F`) | — | `<122°F` | `122°F` (`50°C`) | `150°F` | `value_limits.h` |
-| Oil Pressure (`DME 4436*`) | — | `≥ floor + 10 PSI` | `< floor + 10 PSI` (`25–60`) | `< floor` (`15–50`, `10/1k RPM`) | HPA + cross-platform logs* |
+| Oil Pressure (`DME 4436*`) | — | `≥45 PSI` *(or gray `IDLE` `<2k RPM`)* | `<45 PSI` (`≥2k RPM`) | `<35 PSI` (`≥2k RPM`) | Balanced static + B58 logs* |
 
 Key notes (defaults live in [`tokens.json`](tokens.json); checks are inclusive `>= Warn`, `>= Critical`):
 - **Coolant:** kept above stock `B58O1` Eco target (`221°F / 105°C`) to avoid false cruise/cooldown alarms; tighten `Warn` to `221°F` only on lowered `85–90°C` custom track maps. Gate high-coolant alerts on running/speed state (MoTeC pattern, e.g., `>50 km/h` for `30 s`) to prevent pit-lane heat-soak nuisance alarms.
 - **Oil Temp:** `176°F` clears cold moisture; `257°F` sits inside HPA's `120–130°C` viscosity-thinning zone (pressure drop, not instant breakdown, is the main risk).
 - **Trans Temp:** `zf.com` LifeguardFluid 8/9 warns sustained high temp accelerates aging (no single bulk max published; `86–122°F` is service fill-check only). Secondary 8HP docs place Hot Mode near `130–135°C` and fault/limp near `140–145°C` *(verify `GA8HP51Z` in ISTA)*.
-- **Oil Pressure (`*`):** `2026-12-12` idle scan (`2,499 hPa`) matches the `B58O1` ROM's `2,500 hPa` idle target (see [`SIGNAL_SOURCE_CATALOG.md`](SIGNAL_SOURCE_CATALOG.md)); abs-vs-gauge still needs an engine-off check against `22 42 01`.
+- **Oil Pressure (`*`):** default uses balanced **static `Crit <35 · Warn <45 PSI`** on a non-sliding `0–100 PSI` bar so hero digits and bar position match 1:1 with zero mental math. Below **`2,000 RPM`**, alerts pause and the bar/badge turn **muted gray (`IDLE`)** while keeping live white digits (distinct from `STALE`/`NO DATA`). `2026-12-12` idle scan (`2,499 hPa`) matches the `B58O1` ROM's `2,500 hPa` idle target (see [`SIGNAL_SOURCE_CATALOG.md`](SIGNAL_SOURCE_CATALOG.md)); abs-vs-gauge still needs an engine-off check against `22 42 01`.
 
 ### Cross-source temperature limit comparison
 

@@ -38,6 +38,7 @@ svg text{font-variant-numeric:tabular-nums}
       <select id="state">
         <option value="normal" selected>On-track operating</option>
         <option value="warmup">Warmup (cold)</option>
+        <option value="idle">Idle (&lt;2,000 RPM, gated)</option>
         <option value="caution">Warn / Critical examples</option>
         <option value="stale">Stale sample</option>
         <option value="missing">No data</option>
@@ -57,6 +58,12 @@ svg text{font-variant-numeric:tabular-nums}
       <select id="slabels">
         <option value="major" selected>Major ticks (16 px CSS / ~11 px cap)</option>
         <option value="off">Endpoints only</option>
+      </select>
+    </label>
+    <label for="opmode">Oil P scale
+      <select id="opmode">
+        <option value="static" selected>Static &lt;35 / &lt;45 PSI (idle-gated)</option>
+        <option value="margin">Margin vs floor (−10..+25)</option>
       </select>
     </label>
     <label for="glayout">G layout
@@ -103,7 +110,7 @@ const C={
   ringMinor:"#5a7684",ringMajor:"#9db4be",crosshair:"#62818f",tickMinor:"#62818f",needle:"#ff7a29"
 };
 
-let state="normal",gstyle="solid",slabels="major",glayout="rings",tracer="ribbon",persistence="long";
+let state="normal",gstyle="solid",slabels="major",opmode="static",glayout="rings",tracer="ribbon",persistence="long";
 
 // Shared thresholds (°F, PSI) — synced with tokens.json (inclusive >= warn / >= crit)
 const COLD_F=176;           // 80 °C (HPA cold moisture/fuel floor)
@@ -113,8 +120,11 @@ const COOLANT_WARN_F=239;   // 115 °C (above B58 221–230 °F Eco/cruise mappe
 const COOLANT_CRIT_F=248;   // 120 °C (B58 component protection)
 const TRANS_WARN_F=230;     // 110 °C (ZF 8HP51 elevated track band)
 const TRANS_CRIT_F=248;     // 120 °C (oxidation margin ahead of ~130–145 °C 8HP Hot Mode / fault)
-const OILP_FLOOR_PSI=15;    // idle critical floor (HPA / cross-platform rule of thumb)
-const OILP_RESERVE_PSI=10;  // warn within +10 PSI (~15–20% margin at WOT)
+const OILP_STATIC_CRIT_PSI=35;  // balanced static Critical (<35 PSI, RPM >= 2,000)
+const OILP_STATIC_WARN_PSI=45;  // balanced static Warn (<45 PSI, RPM >= 2,000)
+const OILP_IDLE_GATE_RPM=2000;  // suppress alert checking below 2,000 RPM (muted gray IDLE)
+const OILP_FLOOR_PSI=15;        // dynamic-mode idle critical floor (HPA rule of thumb)
+const OILP_RESERVE_PSI=10;      // dynamic-mode warn reserve (+10 PSI)
 
 function oilPressureFloor(rpm){
   // 10 PSI per 1,000 RPM, clamped 15–50 PSI (Crit <15..50, Warn <25..60 PSI)
@@ -163,8 +173,14 @@ function snapshot(){
     peaks:{n:0.56,s:0.24,l:0.62,r:0.58},
     staleKey:null,missingKey:null
   };
+  if(state==="idle")return{
+    rpm:700,oilp:25,oiltemp:212,coolant:201,transtemp:196,
+    g:{lat:0.00,lon:0.00},
+    peaks:{n:0.00,s:0.00,l:0.00,r:0.00},
+    staleKey:null,missingKey:null
+  };
   if(state==="caution")return{
-    rpm:6680,oilp:44,oiltemp:264,coolant:251,transtemp:236,
+    rpm:6680,oilp:32,oiltemp:264,coolant:251,transtemp:236,
     g:{lat:-1.38,lon:0.04},
     peaks:{n:1.28,s:0.52,l:1.38,r:1.28},
     staleKey:null,missingKey:null
@@ -191,6 +207,7 @@ function snapshot(){
 
 // Synthetic sequence: steady-state RIGHT → transition → straight BRK zone → trail-brake LEFT turn-in
 function gTrail(snap){
+  if(state==="idle")return[[0,0],[0,0]];
   let full;
   if(state==="warmup"){
     full=[
@@ -491,28 +508,29 @@ function whiskerBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingSta
 
 // Unified vital card renderer across all 6 gauge styles (A–F)
 function vitalCard(x,y,w,h,title,valText,unit,val,low,high,zones,marks,caption,col,opts={}){
-  const {stale=false,missing=false,majorStep=40,minorStep=20,labelValues=[],barLabels=null,segStep=0}=opts;
-  const badge=statusBadgeFor(col,stale,missing);
+  const {stale=false,missing=false,idle=false,majorStep=40,minorStep=20,labelValues=[],barLabels=null,segStep=0}=opts;
+  const badge=idle?{text:"IDLE",color:C.muted}:statusBadgeFor(col,stale,missing);
   const isAlert=badge&&badge.color!==C.muted;
   const stroke=isAlert?badge.color:C.border;
   // Hero digits stay crisp white (peak glare contrast, lower visual load); bold 4 px colored borders + badges carry Warn/Critical alerts (FAA §5.6.6.2.10.1)
   const strokeW=isAlert?4:1.8;
   const numCol=(missing||stale)?C.muted:C.text;
+  const mutedBar=stale||idle;
   const isArc=(gstyle==="arc-fill"||gstyle==="arc-ptr"||gstyle==="arc-needle");
   if(isArc){
     const cx=x+w/2;
     const mode=gstyle==="arc-needle"?"needle":gstyle==="arc-ptr"?"ptr":"fill";
     const rad=mode==="needle"?108:122;
     const cy=mode==="needle"?y+180:y+204;
-    const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,stale,missing,majorStep,minorStep,barLabels||labelValues,numCol)+
+    const body=arcGauge(cx,cy,rad,missing?"--":valText,unit,val,low,high,zones,marks,col,mode,mutedBar,missing,majorStep,minorStep,barLabels||labelValues,numCol)+
       (caption?t(cx,y+h-14,caption,16,C.muted,500,"middle"):"");
     return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color,strokeW);
   }
   const barInner=gstyle==="segmented"
-    ?segmentedBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,barLabels||labelValues,segStep)
+    ?segmentedBar(x+20,y+120,w-40,20,val,low,high,zones,marks,mutedBar,missing,majorStep,barLabels||labelValues,segStep)
     :gstyle==="whisker"
-      ?whiskerBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,minorStep,barLabels||labelValues)
-      :zoneBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,minorStep,barLabels||labelValues);
+      ?whiskerBar(x+20,y+120,w-40,20,val,low,high,zones,marks,mutedBar,missing,majorStep,minorStep,barLabels||labelValues)
+      :zoneBar(x+20,y+120,w-40,20,val,low,high,zones,marks,mutedBar,missing,majorStep,minorStep,barLabels||labelValues);
   const body=readout(x+20,y+98,missing?"--":valText,unit,50,numCol,missing)+barInner+
     (caption?t(x+20,y+h-16,caption,16,C.muted,500):"");
   return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color,strokeW);
@@ -746,15 +764,29 @@ function trackdayPage(snap){
     tempZones(TRANS_CRIT_F,TRANS_WARN_F),[{value:COLD_F,color:C.blue},{value:TRANS_WARN_F,color:C.amber},{value:TRANS_CRIT_F,color:C.red}],
     "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
 
-  const floor=oilPressureFloor(snap.rpm);
-  const opCol=oilpColor(snap.oilp,snap.rpm);
-  const opCap=`Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} PSI`;
-  s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",snap.oilp,0,100,[
-    {from:0,to:floor,fg:C.red,bg:C.redDim},
-    {from:floor,to:floor+OILP_RESERVE_PSI,fg:C.amber,bg:C.amberDim},
-    {from:floor+OILP_RESERVE_PSI,to:100,fg:C.green,bg:C.greenDim}
-  ],[{value:floor,color:C.red},{value:floor+OILP_RESERVE_PSI,color:C.amber}],
-  opCap,opCol,{majorStep:20,minorStep:10,segStep:2.5,barLabels:[0,20,40,60,80,100]});
+  if(opmode==="static"){
+    const idleGated=snap.rpm<OILP_IDLE_GATE_RPM;
+    const sCol=snap.oilp<OILP_STATIC_CRIT_PSI?C.red:snap.oilp<OILP_STATIC_WARN_PSI?C.amber:C.green;
+    const opCap=idleGated?`Alerts paused <${OILP_IDLE_GATE_RPM.toLocaleString("en-US")} RPM`:`Warn <${OILP_STATIC_WARN_PSI} · Crit <${OILP_STATIC_CRIT_PSI} PSI`;
+    s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",snap.oilp,0,100,[
+      {from:0,to:OILP_STATIC_CRIT_PSI,fg:C.red,bg:C.redDim},
+      {from:OILP_STATIC_CRIT_PSI,to:OILP_STATIC_WARN_PSI,fg:C.amber,bg:C.amberDim},
+      {from:OILP_STATIC_WARN_PSI,to:100,fg:C.green,bg:C.greenDim}
+    ],[{value:OILP_STATIC_CRIT_PSI,color:C.red},{value:OILP_STATIC_WARN_PSI,color:C.amber}],
+    opCap,idleGated?C.muted:sCol,{idle:idleGated,majorStep:20,minorStep:10,segStep:2.5,barLabels:[0,20,40,60,80,100]});
+  }else{
+    const floor=oilPressureFloor(snap.rpm);
+    const opCol=oilpColor(snap.oilp,snap.rpm);
+    const margin=snap.oilp-floor;
+    const mStr=(margin>=0?"+":"−")+Math.abs(margin).toFixed(0);
+    const opCap=`Margin ${mStr} PSI (Crit <${floor.toFixed(0)} · Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)})`;
+    s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",margin,-10,25,[
+      {from:-10,to:0,fg:C.red,bg:C.redDim},
+      {from:0,to:OILP_RESERVE_PSI,fg:C.amber,bg:C.amberDim},
+      {from:OILP_RESERVE_PSI,to:25,fg:C.green,bg:C.greenDim}
+    ],[{value:0,color:C.red},{value:OILP_RESERVE_PSI,color:C.amber}],
+    opCap,opCol,{majorStep:10,minorStep:5,segStep:1,barLabels:[-10,0,10,25]});
+  }
   return s;
 }
 
@@ -767,11 +799,13 @@ function render(){
   const tNames={line:"LINE",dots:"DOTS",ribbon:"RIBBON",slice:"AREA SLICE"};
   const lblName={off:"ENDPOINTS",major:"MAJOR (16 PX CSS / ~11 PX CAP)"}[slabels]||"MAJOR (16 PX CSS / ~11 PX CAP)";
   const gDesc=glayout==="cross"?`${glNames[glayout]} · AXIS PEAKS`:`${glNames[glayout]} · ${tNames[tracer]} (${persistence.toUpperCase()})`;
-  document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Labels: ${lblName} · G: ${gDesc}`;
+  const opName=opmode==="static"?"STATIC <35/<45":"MARGIN";
+  document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Labels: ${lblName} · Oil P: ${opName} · G: ${gDesc}`;
   const notes={
     warmup:"Warmup (<176°F blue) · G underdriving (blue)",
+    idle:"Idle (700 RPM): Oil Pressure muted gray + IDLE badge (alert paused <2,000 RPM; live white digit)",
     normal:"Operating (green) · G ≤0.9 g blue, ≥1.0 g green ref",
-    caution:"Oil 264°F Warn · Trans 236°F Warn · Coolant 251°F Crit · Oil Press 44 PSI Crit",
+    caution:"Oil 264°F Warn · Trans 236°F Warn · Coolant 251°F Crit · Oil Press 32 PSI Crit",
     stale:"Stale: last good retained in muted tone with STALE badge",
     missing:"No data: -- with NO DATA badge (muted empty track)"
   };
@@ -781,11 +815,12 @@ function render(){
   document.querySelector("#persistence-wrap").classList.toggle("disabled",isCross);
 }
 
-["state","gstyle","slabels","glayout","tracer","persistence"].forEach(id=>{
+["state","gstyle","slabels","opmode","glayout","tracer","persistence"].forEach(id=>{
   document.querySelector("#"+id).addEventListener("change",e=>{
     if(id==="state")state=e.target.value;
     else if(id==="gstyle")gstyle=e.target.value;
     else if(id==="slabels")slabels=e.target.value;
+    else if(id==="opmode")opmode=e.target.value;
     else if(id==="glayout")glayout=e.target.value;
     else if(id==="tracer")tracer=e.target.value;
     else if(id==="persistence")persistence=e.target.value;
