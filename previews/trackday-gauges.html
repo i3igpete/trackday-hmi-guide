@@ -93,7 +93,7 @@ svg text{font-variant-numeric:tabular-nums}
     <span class="swatch"><span class="dot" style="background:var(--red)"></span>Red — Critical</span>
     <span class="swatch"><span class="dot" style="background:#b4c5cc"></span>Muted — Stale / No data</span>
   </div>
-  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58 mapped-cooling, HP Academy, ZF 8HP51, and paddock guidance (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F — intentionally above B58 221–230°F Eco/cruise targets to avoid false alarms, tighten to 221°F only on custom 85–90°C track maps; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;21.8 PSI or RPM/temp floor, warn within +5 PSI; <code>DME 4436</code> abs-vs-gauge caveat still open — do not treat oil-pressure floor as validated until verified on-car). Production apps should gate high-coolant alerts on running/speed state to suppress pit-lane heat-soak alarms. Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Scale labels default to major ticks (16 px CSS / ~11 px cap height) and can be compared against sparse endpoints. Segmented mode uses 40 slices across all 4 cards (5°F temps, 2.5 PSI oil pressure). G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
+  <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58 mapped-cooling, HP Academy, ZF 8HP51, and paddock guidance (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F — intentionally above B58 221–230°F Eco/cruise targets to avoid false alarms, tighten to 221°F only on custom 85–90°C track maps; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure crit &lt;10 PSI/1,000 RPM clamped 15–50 PSI, warn within +10 PSI [25–60 PSI] — HPA rule of thumb; verify against real hot logs and confirm <code>DME 4436</code> abs-vs-gauge on-car before shipping). Production apps should gate high-coolant alerts on running/speed state to suppress pit-lane heat-soak alarms. Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Scale labels default to major ticks (16 px CSS / ~11 px cap height) and can be compared against sparse endpoints. Segmented mode uses 40 slices across all 4 cards (5°F temps, 2.5 PSI oil pressure). G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
 </main>
 <script>
 const C={
@@ -113,13 +113,12 @@ const COOLANT_WARN_F=239;   // 115 °C (above B58 221–230 °F Eco/cruise mappe
 const COOLANT_CRIT_F=248;   // 120 °C (B58 component protection)
 const TRANS_WARN_F=230;     // 110 °C (ZF 8HP51 elevated track band)
 const TRANS_CRIT_F=248;     // 120 °C (oxidation margin ahead of ~130–145 °C 8HP Hot Mode / fault)
-const OILP_FLOOR_PSI=21.8;  // 1.5 bar static critical floor
-const OILP_RESERVE_PSI=5;   // warn within +5 PSI of modeled floor
+const OILP_FLOOR_PSI=15;    // idle critical floor (HPA / cross-platform rule of thumb)
+const OILP_RESERVE_PSI=10;  // warn within +10 PSI (~15–20% margin at WOT)
 
-function oilPressureFloor(rpm,oilF){
-  const r=clamp(rpm,0,6500),oilC=(oilF-32)/1.8;
-  const floor=18+r*0.007+(oilC>=120?-5:oilC>=110?-2:0);
-  return clamp(floor,18,62);
+function oilPressureFloor(rpm){
+  // 10 PSI per 1,000 RPM, clamped 15–50 PSI (Crit <15..50, Warn <25..60 PSI)
+  return clamp(rpm*0.01,OILP_FLOOR_PSI,50);
 }
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -135,9 +134,9 @@ function fluidColor(f,crit,warn=null){
   if(warn!==null&&f>=warn)return C.amber;
   return C.green;
 }
-function oilpColor(psi,rpm,oilF){
-  const floor=oilPressureFloor(rpm,oilF);
-  if(psi<OILP_FLOOR_PSI||psi<floor)return C.red;
+function oilpColor(psi,rpm){
+  const floor=oilPressureFloor(rpm);
+  if(psi<floor)return C.red;
   if(psi<floor+OILP_RESERVE_PSI)return C.amber;
   return C.green;
 }
@@ -165,7 +164,7 @@ function snapshot(){
     staleKey:null,missingKey:null
   };
   if(state==="caution")return{
-    rpm:6680,oilp:54,oiltemp:264,coolant:251,transtemp:236,
+    rpm:6680,oilp:44,oiltemp:264,coolant:251,transtemp:236,
     g:{lat:-1.38,lon:0.04},
     peaks:{n:1.28,s:0.52,l:1.38,r:1.28},
     staleKey:null,missingKey:null
@@ -747,12 +746,9 @@ function trackdayPage(snap){
     tempZones(TRANS_CRIT_F,TRANS_WARN_F),[{value:COLD_F,color:C.blue},{value:TRANS_WARN_F,color:C.amber},{value:TRANS_CRIT_F,color:C.red}],
     "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
 
-  const oilTempDegraded=otMiss||otStale;
-  // Conservative fallback when oil temp is stale/missing: omit hot-oil -5 PSI reduction so floor stays protective
-  const oilFForFloor=oilTempDegraded?150:snap.oiltemp;
-  const floor=Math.max(OILP_FLOOR_PSI,oilPressureFloor(snap.rpm,oilFForFloor));
-  const opCol=oilpColor(snap.oilp,snap.rpm,oilFForFloor);
-  const opCap=oilTempDegraded?`Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} (est.)`:`Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} PSI`;
+  const floor=oilPressureFloor(snap.rpm);
+  const opCol=oilpColor(snap.oilp,snap.rpm);
+  const opCap=`Warn <${(floor+OILP_RESERVE_PSI).toFixed(0)} · Crit <${floor.toFixed(0)} PSI`;
   s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",snap.oilp,0,100,[
     {from:0,to:floor,fg:C.red,bg:C.redDim},
     {from:floor,to:floor+OILP_RESERVE_PSI,fg:C.amber,bg:C.amberDim},
@@ -775,7 +771,7 @@ function render(){
   const notes={
     warmup:"Warmup (<176°F blue) · G underdriving (blue)",
     normal:"Operating (green) · G ≤0.9 g blue, ≥1.0 g green ref",
-    caution:"Oil 264°F Warn · Trans 236°F Warn · Coolant 251°F Crit · Oil Press 54 PSI Crit",
+    caution:"Oil 264°F Warn · Trans 236°F Warn · Coolant 251°F Crit · Oil Press 44 PSI Crit",
     stale:"Stale: last good retained in muted tone with STALE badge",
     missing:"No data: -- with NO DATA badge (muted empty track)"
   };

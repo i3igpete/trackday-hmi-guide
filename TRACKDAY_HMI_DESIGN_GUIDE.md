@@ -99,7 +99,7 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
 
 14. **Design Principle 14 — Enforce scale, axis, and decay integrity across compared gauges.**
     - **Source reasoning:** FAA HF-STD-001B **§5.6.3.3.1.9** (*identical comparison scales*, p. 280), **§5.6.3.3.1.11** (*linear scales*, p. 280), **§5.6.3.3.1.15–17** (*numbered major ticks, ≤12 major divisions / ≤10 subdivisions, zero origin*, p. 281), **§5.6.3.3.1.5** (*explicit axis break when omitting zero*, p. 280), **§5.6.2.7.2 / 5.6.2.7.5 / 5.6.2.7.7** (*no leading zeros, task-needed significant digits, upright numbers*, p. 262), and **§5.6.3.4.3.4** (*remove old data points after a fixed period*, p. 288).
-    - **iDrive implementation:** Share identical **`100–300°F`** / **`5°F`-slice** scales and `50°F` major ticks across Oil, Coolant, and Trans Temp (explicitly documenting the truncated `100°F` track-range origin as an intentional automotive exception per `§5.6.3.3.1.5`). In segmented mode, give Oil Pressure **`2.5 PSI` slices (`40` uniform slices across all 4 cards)** so the `+5 PSI` warning reserve renders 2 full amber slices rather than 1. Keep all numbers upright and suppress leading zeros. Expire old G-meter points automatically (`0.5–12 s` decaying **Area slice** / trail) rather than locking in permanent curb-bump rings.
+    - **iDrive implementation:** Share identical **`100–300°F`** / **`5°F`-slice** scales and `50°F` major ticks across Oil, Coolant, and Trans Temp (explicitly documenting the truncated `100°F` track-range origin as an intentional automotive exception per `§5.6.3.3.1.5`). In segmented mode, give Oil Pressure **`2.5 PSI` slices (`40` uniform slices across all 4 cards)** so the `+10 PSI` warning reserve renders 4 full amber slices (2 even at `5 PSI`). Keep all numbers upright and suppress leading zeros. Expire old G-meter points automatically (`0.5–12 s` decaying **Area slice** / trail) rather than locking in permanent curb-bump rings.
     - **Unit-based normalization nuance:** Never force same-unit comparison gauges (`Oil`/`Coolant`/`Trans` temps, all `°F`) into normalized `25%–75%` safe bands with odd endpoints (e.g., `138–286°F` vs. `112–264°F`) — that breaks identical comparison (`§5.6.3.3.1.9`) and regular tick math (`§5.6.3.3.1.15–17`). For a **different-unit** status parameter (e.g., `Oil Pressure` in `PSI`), normalizing is valid when done honestly: either omit the numeric ruler and pair a fixed safe band + chevron with large hero digits (Garmin GI 275 / C-130 EIDS), or plot a clean zero-referenced **margin vs. limit** axis (`−10 / 0 / +20 PSI`, where `0 = Crit floor` and `+5 = Warn`).
 
     ![Principle 14 — Bad vs Good scale and decay integrity](previews/principles/p14-scale-decay.svg)
@@ -261,7 +261,7 @@ Use the same color meaning across every page so a glance transfers directly:
 | Trans Temp (`DME 4650`, 8HP51) | `<176°F` (`80°C`) | `176–229°F` | `230°F` (`110°C`) | `248°F` (`120°C`) | `zf.com` + 8HP + `value_limits.h` |
 | Radiator Outlet (`DME 5890`) | `<140°F` | `140–219°F` | — | `220°F` | `value_limits.h` |
 | Intake Air (`DME 580F`) | — | `<122°F` | `122°F` (`50°C`) | `150°F` | `value_limits.h` |
-| Oil Pressure (`DME 4436*`) | — | `≥ floor + 5 PSI` | `< floor + 5 PSI` | `<21.8 PSI` or `< floor` | `value_limits.h` + `B58O1` ROM* |
+| Oil Pressure (`DME 4436*`) | — | `≥ floor + 10 PSI` | `< floor + 10 PSI` (`25–60`) | `< floor` (`15–50`, `10/1k RPM`) | HPA + cross-platform logs* |
 
 Key notes (defaults live in [`tokens.json`](tokens.json); checks are inclusive `>= Warn`, `>= Critical`):
 - **Coolant:** kept above stock `B58O1` Eco target (`221°F / 105°C`) to avoid false cruise/cooldown alarms; tighten `Warn` to `221°F` only on lowered `85–90°C` custom track maps. Gate high-coolant alerts on running/speed state (MoTeC pattern, e.g., `>50 km/h` for `30 s`) to prevent pit-lane heat-soak nuisance alarms.
@@ -285,6 +285,23 @@ Caveats:
 - **Carroll Smith** (*Prepare/Tune/Engineer to Win*): reflects 1970s–80s oils/engines; exact upper bounds not verified verbatim here.
 - **AiM RS3 / MoTeC:** neither ships universal factory defaults; listed numbers are common user/team configs.
 - **`B58O1` ROM (`00005D55508C05`):** decoded from `dmacpro91/BMW-XDFs/B58gen2/` — reference Gen 2 stock ROM (verify exact A90 Supra SW ID before treating as A90-identical). Fan PWM hits `50%` at `+13..16°C` and `100%` at `+18°C` above target (`235°F` Normal / `253°F` Eco).
+
+### Cross-platform oil pressure reference (compact summary)
+
+Squashed reference from community logs & published minimums to sanity-check the placeholder curve (`Crit = clamp(RPM/100, 15, 50)`, `Warn = Crit + 10 PSI`, replacing SupraLink's unvalidated `18 + 0.007×RPM` / `+5 PSI` heuristic):
+
+| Platform | Hot Idle (PSI) | Cruise / WOT (PSI) | Floor / Rule |
+| --- | --- | --- | --- |
+| **BMW B58 / B58TU** *(variable vane)* | `20–35` *(30–40 abs)* | `40–60` / `70–83` | `~10` idle; DME mapped target |
+| **BMW S58** *(variable + scavenge)* | `30+` | `50–70` / `80+` | DME mapped floor |
+| **BMW N54 / N55 / S55** | `25–40` | `45–65` / `65–85` | `21.8` (`1.5 bar`) idle; `58–87` high RPM |
+| **Porsche 911 / GT** *(wet / dry)* | `15–25` / `30–45` | `64–73` / `67–75+` | `59` min @ `5k RPM` (`176°F`) |
+| **Chevy LS3** *(wet / dry)* | `20–30` / `45–50` | `36–45` / `45–65` | `6–9` cluster warn |
+| **Ford Coyote 5.0** | `15–45` | `60–85` / `80–95+` | `10–15` idle; `30–40` @ `2k` |
+| **Honda K20 / K24** | `15–30` | `50–70` / `75–85` | `10.1` idle; `43.5` @ `3k` |
+| **Subaru FA20 / FA24** | `13–20` | `50–70` / `60–76` | `10 PSI/1k` capped at `60` |
+
+- **HPA method:** log your own hot engine baseline and set `Warn` ~`15–20%` below normal hot pressure (`0.5–1.0 s` persistence filter, matching **P20**). Verify `DME 4436` abs-vs-gauge on-car before shipping.
 
 ### G-meter direction and performance reference
 

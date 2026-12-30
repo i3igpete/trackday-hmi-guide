@@ -97,6 +97,6 @@
   <line x1="493" y1="279" x2="493" y2="293" stroke="#ff808c" stroke-width="1.8"/>
   <line x1="540" y1="279" x2="540" y2="293" stroke="#ffbd4a" stroke-width="1.8"/>
   <polygon points="596,287 590,276 602,276" fill="#f7fbfc" stroke="#03090d" stroke-width="1.2"/>
-  <text x="398" y="302" fill="#b4c5cc" font-size="8">&#8722;10</text><text x="493" y="302" fill="#b4c5cc" font-size="8" text-anchor="middle">0</text><text x="540" y="302" fill="#b4c5cc" font-size="8" text-anchor="middle">+5</text><text x="682" y="302" fill="#b4c5cc" font-size="8" text-anchor="end">+20 PSI</text>
+  <text x="398" y="302" fill="#b4c5cc" font-size="8">&#8722;10</text><text x="493" y="302" fill="#b4c5cc" font-size="8" text-anchor="middle">0</text><text x="540" y="302" fill="#b4c5cc" font-size="8" text-anchor="middle">+10</text><text x="682" y="302" fill="#b4c5cc" font-size="8" text-anchor="end">+25 PSI</text>
   <text x="540" y="322" fill="#b4c5cc" font-size="9" text-anchor="middle">Normalize only across different units (no odd bounds)</text>
 </svg>
