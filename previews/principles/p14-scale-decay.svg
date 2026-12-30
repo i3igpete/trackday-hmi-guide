@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" width="720" height="176" font-family="Segoe UI, Arial, sans-serif">
-  <rect width="720" height="176" rx="10" fill="#070e12"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 342" width="720" height="342" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="720" height="342" rx="10" fill="#070e12"/>
   <rect x="10" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#5b2830" stroke-width="1.5"/>
   <rect x="370" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#245c47" stroke-width="1.5"/>
   <rect x="20" y="18" width="54" height="20" rx="5" fill="#3b151a" stroke="#ff5969" stroke-width="1"/>
@@ -36,4 +36,41 @@
   <circle cx="609" cy="93" r="3.5" fill="#49b88d" stroke="#f7fbfc" stroke-width="1"/>
   <text x="637" y="133" fill="#b4c5cc" font-size="7" text-anchor="middle">Decays 0.5&#8211;12 s</text>
   <text x="540" y="158" fill="#b4c5cc" font-size="10" text-anchor="middle">HF-STD-001B &#167;5.6.3.3.1.9 &#183; &#167;5.6.3.4.3.4</text>
+
+  <rect x="10" y="176" width="340" height="156" rx="8" fill="#0d161c" stroke="#5b2830" stroke-width="1.5"/>
+  <rect x="370" y="176" width="340" height="156" rx="8" fill="#0d161c" stroke="#245c47" stroke-width="1.5"/>
+  <rect x="20" y="184" width="54" height="20" rx="5" fill="#3b151a" stroke="#ff5969" stroke-width="1"/>
+  <text x="47" y="198" fill="#ff5969" font-size="11" font-weight="700" text-anchor="middle">BAD</text>
+  <rect x="380" y="184" width="60" height="20" rx="5" fill="#113026" stroke="#49b88d" stroke-width="1"/>
+  <text x="410" y="198" fill="#49b88d" font-size="11" font-weight="700" text-anchor="middle">GOOD</text>
+  <text x="82" y="198" fill="#b4c5cc" font-size="11">Normalized 25&#8211;75% on same-unit temps</text>
+  <text x="448" y="198" fill="#b4c5cc" font-size="11">Shared ruler for temps; margin bar for PSI</text>
+
+  <rect x="26" y="214" width="308" height="90" rx="6" fill="#0b141a" stroke="#334c58"/>
+  <text x="38" y="232" fill="#b4c5cc" font-size="9" font-weight="700">OIL TEMP (&#176;F) &#8212; odd forced bounds</text>
+  <rect x="38" y="238" width="284" height="10" fill="#1c333d"/>
+  <rect x="109" y="238" width="142" height="10" fill="#143c2f"/>
+  <rect x="38" y="238" width="180" height="10" fill="#4ec496"/>
+  <text x="38" y="259" fill="#9aadb5" font-size="8">138</text><text x="180" y="259" fill="#9aadb5" font-size="8" text-anchor="middle">212</text><text x="322" y="259" fill="#9aadb5" font-size="8" text-anchor="end">286</text>
+  <text x="38" y="276" fill="#b4c5cc" font-size="9" font-weight="700">COOLANT (&#176;F) &#8212; different odd bounds</text>
+  <rect x="38" y="282" width="284" height="10" fill="#1c333d"/>
+  <rect x="109" y="282" width="142" height="10" fill="#143c2f"/>
+  <rect x="38" y="282" width="170" height="10" fill="#4ec496"/>
+  <text x="38" y="301" fill="#9aadb5" font-size="8">112</text><text x="180" y="301" fill="#9aadb5" font-size="8" text-anchor="middle">188</text><text x="322" y="301" fill="#9aadb5" font-size="8" text-anchor="end">264</text>
+  <text x="180" y="322" fill="#9aadb5" font-size="9" text-anchor="middle">Breaks &#167;5.6.3.3.1.9 &amp; .15: same unit, ugly ticks</text>
+
+  <rect x="386" y="214" width="308" height="90" rx="6" fill="#0b141a" stroke="#334c58"/>
+  <text x="398" y="232" fill="#b4c5cc" font-size="9" font-weight="700">TEMPS (&#176;F) &#8212; identical linear ruler</text>
+  <rect x="398" y="238" width="284" height="10" fill="#1c333d"/>
+  <rect x="398" y="238" width="172" height="10" fill="#4ec496"/>
+  <text x="398" y="259" fill="#b4c5cc" font-size="8">100</text><text x="469" y="259" fill="#b4c5cc" font-size="8" text-anchor="middle">150</text><text x="540" y="259" fill="#b4c5cc" font-size="8" text-anchor="middle">200</text><text x="611" y="259" fill="#b4c5cc" font-size="8" text-anchor="middle">250</text><text x="682" y="259" fill="#b4c5cc" font-size="8" text-anchor="end">300</text>
+  <text x="398" y="276" fill="#b4c5cc" font-size="9" font-weight="700">OIL P (diff. unit) &#8212; margin vs floor</text>
+  <rect x="398" y="282" width="95" height="10" fill="#5c1d26"/>
+  <rect x="493" y="282" width="47" height="10" fill="#473413"/>
+  <rect x="540" y="282" width="142" height="10" fill="#143c2f"/>
+  <line x1="493" y1="278" x2="493" y2="296" stroke="#ff808c" stroke-width="2"/>
+  <line x1="540" y1="278" x2="540" y2="296" stroke="#ffbd4a" stroke-width="2"/>
+  <polygon points="596,288 589,276 603,276" fill="#f7fbfc" stroke="#03090d" stroke-width="1.4"/>
+  <text x="398" y="301" fill="#b4c5cc" font-size="8">&#8722;10</text><text x="493" y="301" fill="#b4c5cc" font-size="8" text-anchor="middle">0</text><text x="540" y="301" fill="#b4c5cc" font-size="8" text-anchor="middle">+5</text><text x="682" y="301" fill="#b4c5cc" font-size="8" text-anchor="end">+20 PSI</text>
+  <text x="540" y="322" fill="#b4c5cc" font-size="9" text-anchor="middle">Normalize only across different units (no odd bounds)</text>
 </svg>

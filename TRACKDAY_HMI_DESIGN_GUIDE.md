@@ -100,6 +100,7 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
 14. **Design Principle 14 — Enforce scale, axis, and decay integrity across compared gauges.**
     - **Source reasoning:** FAA HF-STD-001B **§5.6.3.3.1.9** (*identical comparison scales*, p. 280), **§5.6.3.3.1.11** (*linear scales*, p. 280), **§5.6.3.3.1.15–17** (*numbered major ticks, ≤12 major divisions / ≤10 subdivisions, zero origin*, p. 281), **§5.6.3.3.1.5** (*explicit axis break when omitting zero*, p. 280), **§5.6.2.7.2 / 5.6.2.7.5 / 5.6.2.7.7** (*no leading zeros, task-needed significant digits, upright numbers*, p. 262), and **§5.6.3.4.3.4** (*remove old data points after a fixed period*, p. 288).
     - **iDrive implementation:** Share identical **`100–300°F`** / **`5°F`-slice** scales and `50°F` major ticks across Oil, Coolant, and Trans Temp (explicitly documenting the truncated `100°F` track-range origin as an intentional automotive exception per `§5.6.3.3.1.5`). In segmented mode, give Oil Pressure **`2.5 PSI` slices (`40` uniform slices across all 4 cards)** so the `+5 PSI` warning reserve renders 2 full amber slices rather than 1. Keep all numbers upright and suppress leading zeros. Expire old G-meter points automatically (`0.5–12 s` decaying **Area slice** / trail) rather than locking in permanent curb-bump rings.
+    - **Unit-based normalization nuance:** Never force same-unit comparison gauges (`Oil`/`Coolant`/`Trans` temps, all `°F`) into normalized `25%–75%` safe bands with odd endpoints (e.g., `138–286°F` vs. `112–264°F`) — that breaks identical comparison (`§5.6.3.3.1.9`) and regular tick math (`§5.6.3.3.1.15–17`). For a **different-unit** status parameter (e.g., `Oil Pressure` in `PSI`), normalizing is valid when done honestly: either omit the numeric ruler and pair a fixed safe band + chevron with large hero digits (Garmin GI 275 / C-130 EIDS), or plot a clean zero-referenced **margin vs. limit** axis (`−10 / 0 / +20 PSI`, where `0 = Crit floor` and `+5 = Warn`).
 
     ![Principle 14 — Bad vs Good scale and decay integrity](previews/principles/p14-scale-decay.svg)
 
@@ -621,7 +622,38 @@ Third-party OEM photos and copyrighted manuals are **not** copied here.
 - Blue ambient wallpaper behind the plot lowers daylight contrast (P11, P12)
 - Permanent session-total ring locks in curb bumps instead of decaying over recent corners (P14)
 
-### Consolidated Good / Bad comparison matrix (`P1`–`P20` — 13 aftermarket + 7 OEM)
+#### Garmin GI 275 EIS (`010-GI275-09` — engine/telemetry views only; attitude/horizon omitted)
+- [Main EIS (`719027-1.jpg`)](https://res.garmin.com/en_US/AVIATION/GI_275/719027-1.jpg) · [CHT/EGT bars (`719027-2.jpg`)](https://res.garmin.com/en_US/AVIATION/GI_275/719027-2.jpg) · [Lean Assist (`719027-3.jpg`)](https://res.garmin.com/en_US/AVIATION/GI_275/719027-3.jpg) · [Oil T exceedance (`719027-5.jpg`)](https://res.garmin.com/en_US/AVIATION/GI_275/719027-5.jpg)
+
+![Garmin GI 275 Main EIS](https://res.garmin.com/en_US/AVIATION/GI_275/719027-1.jpg)
+![Garmin GI 275 Oil T Exceedance](https://res.garmin.com/en_US/AVIATION/GI_275/719027-5.jpg)
+
+**Good:**
+- Whisker/range-band bars (`Oil P`, `Oil T`, `Fuel P`, `Fuel F`) use a crisp single-point white downward triangle over a fixed green safe band and red end caps — zero pill-cap rounding ambiguity and zero per-segment color flip on healthy readings (P1, P6, P14)
+- Exceedance state (`719027-5.jpg`) uses inverse-video red backing on the `Oil T` label + `250°F` digits + red triangle while keeping the green range band honest — strong non-color cue parallel to our `4 px` border + badge (P6, P16)
+- Normal state stays visually quiet with zero decorative red/amber, compact 4-row vertical packing suits a `480 px`-tall screen, and multi-cylinder CHT/EGT bars align on shared axes with hottest-cylinder inverse highlighting (P3, P5, P9, P16, P19)
+
+**Bad:**
+- Whisker rows omit numeric scale endpoints/ticks, so the reader cannot judge exact margins without the digits (P4, P14)
+- Each row uses an unstated, non-uniform scale (defeating vertical position comparisons across rows) and `Fuel P` shows red end caps with no green normal band (P10, P14)
+- Small triangle markers (~8–10 px in the product render) are fragile in cabin sun glare, two-state (green/red) bands omit an amber `Warn` pre-limit zone, and Garmin's product page notes flashing exceedances — conflicting with non-blinking readable text if applied to digits (P2, P11, P15, P18, P20)
+
+#### C-130T Hercules EIDS (Engine Instrument Display System — Navy avionics upgrade)
+- [SMNewsNet article](https://smnewsnet.com/archives/419831/c-130t-hercules-upgrades-reduce-maintenance-improve-reliability/) · [EIDS photo (`thumb_EIDS20After.jpg`)](https://smnewsnet.com/wp-content/uploads/2017/05/thumb_EIDS20After.jpg)
+
+![C-130T Hercules EIDS](https://smnewsnet.com/wp-content/uploads/2017/05/thumb_EIDS20After.jpg)
+
+**Good:**
+- Heterogeneous bottom-panel parameters (`OIL PRES`, `OIL TEMP/FLAP`, `HYDRAULIC PRES`) normalize safe green bands vertically across all engines so an out-of-range pointer pops instantly as an emergent outlier (P3, P5, P18)
+- Alert boxes flip border color directly around the numeric readout (red outline for `0 PSI` / out-of-range, white outline for normal `3080` / `2960 PSI`) with zero decorative red/amber chrome (P6, P7, P16)
+- Top 4-engine dials keep identical scales, crisp white needles, and green/red limit arcs per row so cross-engine anomalies stand out immediately (P5, P8, P14)
+
+**Bad:**
+- Very high panel density (28+ instruments across two square bezels) works only for a dedicated flight crew / multi-engine engineer, far exceeding a single-glance automotive driving budget (P9, P19)
+- Vertical chevron/whisker markers omit numeric scale ticks and are small for off-axis automotive sun glare (P2, P4, P11, P14)
+- Top-row analog circular dials sacrifice space vs. horizontal bars for quick magnitude reading (P1)
+
+### Consolidated Good / Bad comparison matrix (`P1`–`P20` — 13 aftermarket + 9 OEM/avionics)
 
 | Sample set (provenance) | Good (principles met) | Bad (principles violated) |
 | --- | --- | --- |
@@ -645,6 +677,8 @@ Third-party OEM photos and copyrighted manuals are **not** copied here.
 | **Nissan GT-R R35 MFD** (`View 4` + manual) | P1, P2, P8, P10, P14 | P2, P3, P5, P9, P19 |
 | **Ford Mustang** (`Auxiliary Gauges`, OEM, text-only) | P3, P4, P5, P7, P15 | P4, P5, P7, P11, P14, P15 |
 | **Chevrolet Corvette C8** (`G-Force`, OEM, text-only) | P3, P5, P7, P15 | P1, P2, P9, P11, P12, P14 |
+| **Garmin GI 275 EIS** (`010-GI275-09`, avionics, hotlinked) | P1, P3, P5, P6, P9, P14, P16, P19 | P2, P4, P10, P11, P14, P15, P18, P20 |
+| **C-130T Hercules EIDS** (avionics, hotlinked) | P3, P5, P6, P7, P8, P14, P16, P18 | P1, P2, P4, P9, P11, P14, P19 |
 
 ### Practical takeaways from the examples
 

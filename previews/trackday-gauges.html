@@ -30,7 +30,7 @@ svg text{font-variant-numeric:tabular-nums}
   <header>
     <div>
       <h1>Trackday all-in-one mockup</h1>
-      <p>1280 × 480 concept · 5 gauge styles × 3 G-meter layouts × optional major scale labels · principles 1–20</p>
+      <p>1280 × 480 concept · 6 gauge styles × 3 G-meter layouts × optional major scale labels · principles 1–20</p>
     </div>
   </header>
   <div class="controls" aria-label="Mockup controls">
@@ -50,6 +50,7 @@ svg text{font-variant-numeric:tabular-nums}
         <option value="arc-fill">C · Semicircle fill + ticks</option>
         <option value="arc-ptr">D · Semicircle chevron + ticks</option>
         <option value="arc-needle">E · Semicircle + analog needle</option>
+        <option value="whisker">F · Whisker bar + chevron (Garmin-style)</option>
       </select>
     </label>
     <label for="slabels">Scale labels
@@ -433,7 +434,63 @@ function arcGauge(cx,cy,radius,valText,unit,val,low,high,zones,marks,col,mode="f
   return out;
 }
 
-// Unified vital card renderer across all 5 gauge styles (A–E)
+// Variant F: Whisker range-band bar + downward chevron (Garmin GI 275 EIS / C-130 EIDS inspired; flat rx="0" bands + crisp pointer)
+function whiskerBar(x,y,w,h,val,low,high,zones,marks,mutedState=false,missingState=false,majorStep=0,minorStep=0,labelValues=[]){
+  const midY=y+h/2;
+  const bandH=10,bandY=midY-bandH/2;
+  if(missingState){
+    return ln(x,midY,x+w,midY,C.border,3)+
+      ln(x,midY-8,x,midY+8,C.border,2.4)+
+      ln(x+w,midY-8,x+w,midY+8,C.border,2.4);
+  }
+  // Thin neutral spine + fixed semantic range bands (never changes color under the pointer)
+  let out=ln(x,midY,x+w,midY,C.tickMinor,3);
+  for(const z of zones){
+    const a=clamp((z.from-low)/(high-low),0,1),b=clamp((z.to-low)/(high-low),0,1);
+    if(b>a){
+      const zx=x+w*a,zw=w*(b-a);
+      const op=z.fg===C.green?0.90:z.fg===C.blue?0.48:z.fg===C.amber?0.72:0.78;
+      out+=`<rect x="${zx.toFixed(1)}" y="${bandY.toFixed(1)}" width="${zw.toFixed(1)}" height="${bandH}" fill="${z.fg}" opacity="${op}"/>`;
+    }
+  }
+  // Neutral vertical end caps (whisker bounds)
+  out+=ln(x,midY-9,x,midY+9,C.muted,2.4)+ln(x+w,midY-9,x+w,midY+9,C.muted,2.4);
+  // Subtle minor/major ticks below the spine
+  if(minorStep>0){
+    for(let v=Math.ceil(low/minorStep)*minorStep;v<=high+0.001;v+=minorStep){
+      const isMaj=majorStep>0&&Math.abs((v-low)/majorStep-Math.round((v-low)/majorStep))<0.01;
+      const mx=x+w*(v-low)/(high-low);
+      out+=ln(mx.toFixed(1),y+h+(isMaj?1:2),mx.toFixed(1),y+h+(isMaj?7:4),isMaj?C.muted:C.tickMinor,isMaj?1.6:1);
+    }
+  }
+  // Threshold whisker lines across the band
+  for(const m of marks){
+    const f=clamp((m.value-low)/(high-low),0,1),mx=x+w*f;
+    out+=ln(mx.toFixed(1),bandY-5,mx.toFixed(1),bandY+bandH+5,m.color||C.white,2.4);
+  }
+  // Scale labels (aligned with Variants A & B)
+  if(slabels==="major"&&labelValues.length){
+    for(const v of labelValues){
+      const f=clamp((v-low)/(high-low),0,1);
+      const lx=x+w*f;
+      const anchor=f<=0.04?"start":f>=0.96?"end":"middle";
+      out+=t(lx.toFixed(1),y+h+24,String(v),16,C.muted,500,anchor);
+    }
+  }else{
+    out+=t(x,y+h+23,String(low),16,C.muted,500,"start");
+    out+=t(x+w,y+h+23,String(high),16,C.muted,500,"end");
+  }
+  // Bold downward chevron pointer (white when normal/cold, amber/red when Warn/Crit so cues agree per P6)
+  const frac=clamp((val-low)/(high-low),0,1);
+  const px=x+w*frac;
+  const activeCol=activeBandColor(zones,val);
+  const ptrCol=mutedState?C.muted:(activeCol===C.red?C.red:activeCol===C.amber?C.amber:C.white);
+  const tipY=bandY+bandH-2,topY=bandY-14,halfW=9;
+  out+=`<polygon points="${px.toFixed(1)},${tipY.toFixed(1)} ${(px-halfW).toFixed(1)},${topY.toFixed(1)} ${(px+halfW).toFixed(1)},${topY.toFixed(1)}" fill="${ptrCol}" stroke="${C.bg}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  return out;
+}
+
+// Unified vital card renderer across all 6 gauge styles (A–F)
 function vitalCard(x,y,w,h,title,valText,unit,val,low,high,zones,marks,caption,col,opts={}){
   const {stale=false,missing=false,majorStep=40,minorStep=20,labelValues=[],barLabels=null,segStep=0}=opts;
   const badge=statusBadgeFor(col,stale,missing);
@@ -454,7 +511,9 @@ function vitalCard(x,y,w,h,title,valText,unit,val,low,high,zones,marks,caption,c
   }
   const barInner=gstyle==="segmented"
     ?segmentedBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,barLabels||labelValues,segStep)
-    :zoneBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,minorStep,barLabels||labelValues);
+    :gstyle==="whisker"
+      ?whiskerBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,minorStep,barLabels||labelValues)
+      :zoneBar(x+20,y+120,w-40,20,val,low,high,zones,marks,stale,missing,majorStep,minorStep,barLabels||labelValues);
   const body=readout(x+20,y+98,missing?"--":valText,unit,50,numCol,missing)+barInner+
     (caption?t(x+20,y+h-16,caption,16,C.muted,500):"");
   return card(x,y,w,h,title,body,stroke,badge?.text,badge?.color,strokeW);
@@ -707,7 +766,7 @@ function render(){
   const snap=snapshot();
   const content=trackdayPage(snap);
   document.querySelector(".stage").innerHTML=`<svg viewBox="0 0 1280 480" role="img" aria-label="Trackday all-in-one gauge concept">${r(0,0,1280,480,C.bg,"none",0)}${content}</svg>`;
-  const gNames={solid:"SOLID BAR",segmented:"SEGMENTED",["arc-fill"]:"ARC FILL",["arc-ptr"]:"ARC CHEVRON",["arc-needle"]:"ANALOG NEEDLE"};
+  const gNames={solid:"SOLID BAR",segmented:"SEGMENTED",["arc-fill"]:"ARC FILL",["arc-ptr"]:"ARC CHEVRON",["arc-needle"]:"ANALOG NEEDLE",whisker:"WHISKER + CHEVRON"};
   const glNames={rings:"CLEAN RINGS",cardinal:"CARDINAL PEAKS",cross:"BAR CROSS"};
   const tNames={line:"LINE",dots:"DOTS",ribbon:"RIBBON",slice:"AREA SLICE"};
   const lblName={off:"ENDPOINTS",major:"MAJOR (16 PX CSS / ~11 PX CAP)"}[slabels]||"MAJOR (16 PX CSS / ~11 PX CAP)";
