@@ -47,30 +47,56 @@
   <text x="448" y="198" fill="#b4c5cc" font-size="11">Shared ruler for temps; margin bar for PSI</text>
 
   <rect x="26" y="214" width="308" height="90" rx="6" fill="#0b141a" stroke="#334c58"/>
-  <text x="38" y="232" fill="#b4c5cc" font-size="9" font-weight="700">OIL TEMP (&#176;F) &#8212; odd forced bounds</text>
-  <rect x="38" y="238" width="284" height="10" fill="#1c333d"/>
-  <rect x="109" y="238" width="142" height="10" fill="#143c2f"/>
-  <rect x="38" y="238" width="180" height="10" fill="#4ec496"/>
-  <text x="38" y="259" fill="#9aadb5" font-size="8">138</text><text x="180" y="259" fill="#9aadb5" font-size="8" text-anchor="middle">212</text><text x="322" y="259" fill="#9aadb5" font-size="8" text-anchor="end">286</text>
-  <text x="38" y="276" fill="#b4c5cc" font-size="9" font-weight="700">COOLANT (&#176;F) &#8212; different odd bounds</text>
-  <rect x="38" y="282" width="284" height="10" fill="#1c333d"/>
-  <rect x="109" y="282" width="142" height="10" fill="#143c2f"/>
-  <rect x="38" y="282" width="170" height="10" fill="#4ec496"/>
-  <text x="38" y="301" fill="#9aadb5" font-size="8">112</text><text x="180" y="301" fill="#9aadb5" font-size="8" text-anchor="middle">188</text><text x="322" y="301" fill="#9aadb5" font-size="8" text-anchor="end">264</text>
+  <text x="38" y="229" fill="#b4c5cc" font-size="9" font-weight="700">OIL TEMP (&#176;F) &#8212; forced 25&#8211;75% safe band</text>
+  <line x1="38" y1="243" x2="322" y2="243" stroke="#62818f" stroke-width="2"/>
+  <rect x="38" y="239" width="71" height="8" fill="#153b4e"/>
+  <rect x="109" y="239" width="142" height="8" fill="#4ec496" opacity="0.88"/>
+  <rect x="251" y="239" width="44" height="8" fill="#ffbd4a" opacity="0.72"/>
+  <rect x="295" y="239" width="27" height="8" fill="#ff808c" opacity="0.78"/>
+  <line x1="38" y1="236" x2="38" y2="250" stroke="#b4c5cc" stroke-width="1.8"/>
+  <line x1="322" y1="236" x2="322" y2="250" stroke="#b4c5cc" stroke-width="1.8"/>
+  <line x1="109" y1="236" x2="109" y2="250" stroke="#37cafa" stroke-width="1.6"/>
+  <line x1="251" y1="236" x2="251" y2="250" stroke="#ffbd4a" stroke-width="1.6"/>
+  <polygon points="198,244 192,233 204,233" fill="#f7fbfc" stroke="#03090d" stroke-width="1.2"/>
+  <text x="38" y="260" fill="#9aadb5" font-size="8">138</text><text x="109" y="260" fill="#9aadb5" font-size="7" text-anchor="middle">176</text><text x="251" y="260" fill="#9aadb5" font-size="7" text-anchor="middle">257</text><text x="322" y="260" fill="#9aadb5" font-size="8" text-anchor="end">286</text>
+  <text x="38" y="274" fill="#b4c5cc" font-size="9" font-weight="700">COOLANT (&#176;F) &#8212; different odd bounds</text>
+  <line x1="38" y1="286" x2="322" y2="286" stroke="#62818f" stroke-width="2"/>
+  <rect x="38" y="282" width="71" height="8" fill="#153b4e"/>
+  <rect x="109" y="282" width="142" height="8" fill="#4ec496" opacity="0.88"/>
+  <rect x="251" y="282" width="44" height="8" fill="#ffbd4a" opacity="0.72"/>
+  <rect x="295" y="282" width="27" height="8" fill="#ff808c" opacity="0.78"/>
+  <line x1="38" y1="279" x2="38" y2="293" stroke="#b4c5cc" stroke-width="1.8"/>
+  <line x1="322" y1="279" x2="322" y2="293" stroke="#b4c5cc" stroke-width="1.8"/>
+  <line x1="109" y1="279" x2="109" y2="293" stroke="#37cafa" stroke-width="1.6"/>
+  <line x1="251" y1="279" x2="251" y2="293" stroke="#ffbd4a" stroke-width="1.6"/>
+  <polygon points="184,287 178,276 190,276" fill="#f7fbfc" stroke="#03090d" stroke-width="1.2"/>
+  <text x="38" y="302" fill="#9aadb5" font-size="8">112</text><text x="109" y="302" fill="#9aadb5" font-size="7" text-anchor="middle">176</text><text x="251" y="302" fill="#9aadb5" font-size="7" text-anchor="middle">239</text><text x="322" y="302" fill="#9aadb5" font-size="8" text-anchor="end">264</text>
   <text x="180" y="322" fill="#9aadb5" font-size="9" text-anchor="middle">Breaks &#167;5.6.3.3.1.9 &amp; .15: same unit, ugly ticks</text>
 
   <rect x="386" y="214" width="308" height="90" rx="6" fill="#0b141a" stroke="#334c58"/>
-  <text x="398" y="232" fill="#b4c5cc" font-size="9" font-weight="700">TEMPS (&#176;F) &#8212; identical linear ruler</text>
-  <rect x="398" y="238" width="284" height="10" fill="#1c333d"/>
-  <rect x="398" y="238" width="172" height="10" fill="#4ec496"/>
-  <text x="398" y="259" fill="#b4c5cc" font-size="8">100</text><text x="469" y="259" fill="#b4c5cc" font-size="8" text-anchor="middle">150</text><text x="540" y="259" fill="#b4c5cc" font-size="8" text-anchor="middle">200</text><text x="611" y="259" fill="#b4c5cc" font-size="8" text-anchor="middle">250</text><text x="682" y="259" fill="#b4c5cc" font-size="8" text-anchor="end">300</text>
-  <text x="398" y="276" fill="#b4c5cc" font-size="9" font-weight="700">OIL P (diff. unit) &#8212; margin vs floor</text>
-  <rect x="398" y="282" width="95" height="10" fill="#5c1d26"/>
-  <rect x="493" y="282" width="47" height="10" fill="#473413"/>
-  <rect x="540" y="282" width="142" height="10" fill="#143c2f"/>
-  <line x1="493" y1="278" x2="493" y2="296" stroke="#ff808c" stroke-width="2"/>
-  <line x1="540" y1="278" x2="540" y2="296" stroke="#ffbd4a" stroke-width="2"/>
-  <polygon points="596,288 589,276 603,276" fill="#f7fbfc" stroke="#03090d" stroke-width="1.4"/>
-  <text x="398" y="301" fill="#b4c5cc" font-size="8">&#8722;10</text><text x="493" y="301" fill="#b4c5cc" font-size="8" text-anchor="middle">0</text><text x="540" y="301" fill="#b4c5cc" font-size="8" text-anchor="middle">+5</text><text x="682" y="301" fill="#b4c5cc" font-size="8" text-anchor="end">+20 PSI</text>
+  <text x="398" y="229" fill="#b4c5cc" font-size="9" font-weight="700">OIL TEMP (&#176;F) &#8212; shared linear ruler</text>
+  <line x1="398" y1="243" x2="682" y2="243" stroke="#62818f" stroke-width="2"/>
+  <rect x="398" y="239" width="108" height="8" fill="#153b4e"/>
+  <rect x="506" y="239" width="115" height="8" fill="#4ec496" opacity="0.88"/>
+  <rect x="621" y="239" width="26" height="8" fill="#ffbd4a" opacity="0.72"/>
+  <rect x="647" y="239" width="35" height="8" fill="#ff808c" opacity="0.78"/>
+  <line x1="398" y1="236" x2="398" y2="250" stroke="#b4c5cc" stroke-width="1.8"/>
+  <line x1="682" y1="236" x2="682" y2="250" stroke="#b4c5cc" stroke-width="1.8"/>
+  <line x1="506" y1="236" x2="506" y2="250" stroke="#37cafa" stroke-width="1.6"/>
+  <line x1="621" y1="236" x2="621" y2="250" stroke="#ffbd4a" stroke-width="1.6"/>
+  <line x1="647" y1="236" x2="647" y2="250" stroke="#ff808c" stroke-width="1.6"/>
+  <polygon points="570,244 564,233 576,233" fill="#f7fbfc" stroke="#03090d" stroke-width="1.2"/>
+  <text x="398" y="260" fill="#b4c5cc" font-size="8">100</text><text x="469" y="260" fill="#b4c5cc" font-size="8" text-anchor="middle">150</text><text x="540" y="260" fill="#b4c5cc" font-size="8" text-anchor="middle">200</text><text x="611" y="260" fill="#b4c5cc" font-size="8" text-anchor="middle">250</text><text x="682" y="260" fill="#b4c5cc" font-size="8" text-anchor="end">300</text>
+  <text x="398" y="274" fill="#b4c5cc" font-size="9" font-weight="700">OIL P (diff. unit) &#8212; margin vs floor</text>
+  <line x1="398" y1="286" x2="682" y2="286" stroke="#62818f" stroke-width="2"/>
+  <rect x="398" y="282" width="95" height="8" fill="#ff808c" opacity="0.78"/>
+  <rect x="493" y="282" width="47" height="8" fill="#ffbd4a" opacity="0.72"/>
+  <rect x="540" y="282" width="142" height="8" fill="#4ec496" opacity="0.88"/>
+  <line x1="398" y1="279" x2="398" y2="293" stroke="#b4c5cc" stroke-width="1.8"/>
+  <line x1="682" y1="279" x2="682" y2="293" stroke="#b4c5cc" stroke-width="1.8"/>
+  <line x1="493" y1="279" x2="493" y2="293" stroke="#ff808c" stroke-width="1.8"/>
+  <line x1="540" y1="279" x2="540" y2="293" stroke="#ffbd4a" stroke-width="1.8"/>
+  <polygon points="596,287 590,276 602,276" fill="#f7fbfc" stroke="#03090d" stroke-width="1.2"/>
+  <text x="398" y="302" fill="#b4c5cc" font-size="8">&#8722;10</text><text x="493" y="302" fill="#b4c5cc" font-size="8" text-anchor="middle">0</text><text x="540" y="302" fill="#b4c5cc" font-size="8" text-anchor="middle">+5</text><text x="682" y="302" fill="#b4c5cc" font-size="8" text-anchor="end">+20 PSI</text>
   <text x="540" y="322" fill="#b4c5cc" font-size="9" text-anchor="middle">Normalize only across different units (no odd bounds)</text>
 </svg>
