@@ -179,7 +179,7 @@ Each principle draws on a different kind of evidence — controlled lab/simulato
 
 ### Empirical studies
 
-| Source | How derived | Core finding used | Transfer limit |
+| Source | How derived | Core finding used | Limit of applicability |
 | --- | --- | --- | --- |
 | **Liu & Shen (2025)** (`P1`, `P14`) | 30 postgrad students (22–25) reading static laptop graphics (`2 s` / `4 s` exposure) | Semicircles & horizontal bars beat circles; progress bar beat pointer alone; coarser ticks faster | No driving, motion, glare, vibration, color coding, or digit+bar condition; treat exact stats cautiously (abstract/table inconsistencies) |
 | **François et al. (2017)** (`P1`) | Simulated truck-driving study comparing digital, analog & redundant speedometers | Digital wins exact/threshold reads; analog wins dynamic change detection; **redundant (digital + analog)** combines both | Tested *speedometers* for truck driving — not fluid/oil gauges *(full-text `ms` stats not verified from abstract)* |
@@ -193,7 +193,7 @@ Each principle draws on a different kind of evidence — controlled lab/simulato
 
 ### Standards, metrology & synthesis frameworks
 
-| Source | How derived | Core rule used | Transfer limit |
+| Source | How derived | Core rule used | Limit of applicability |
 | --- | --- | --- | --- |
 | **ISO 15008:2017** (`P2`, `P11–12`, `P16`) | Automotive ergonomics committee standard for in-vehicle dynamic displays | Contrast floors: `5:1` night, `3:1` twilight/day, `2:1` sun; `≥20 arcmin` text; stroke ratio `10–20%` (`1:10–1:5`) | Verified from publisher previews only; floors are looser than FAA `>7:1` — still requires on-car glare checks |
 | **SAE J1757-1 (2021)** (`P11–12`) | Automotive display optical metrology & reflection modeling standard | Glare collapses contrast (`17.6:1 → 5.6:1 @ 10 klx → 2.0:1 @ 45 klx`); `10:1` luminance balance; `20°+` off-axis cone | **Measurement methods**, not mandatory pass/fail limits; excludes polarized sunglasses |
