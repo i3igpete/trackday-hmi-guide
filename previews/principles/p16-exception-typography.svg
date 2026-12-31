@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" width="720" height="176" font-family="Segoe UI, Arial, sans-serif">
-  <rect width="720" height="176" rx="10" fill="#070e12"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 342" width="720" height="342" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="720" height="342" rx="10" fill="#070e12"/>
   <rect x="10" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#5b2830" stroke-width="1.5"/>
   <rect x="370" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#245c47" stroke-width="1.5"/>
   <rect x="20" y="18" width="54" height="20" rx="5" fill="#3b151a" stroke="#ff5969" stroke-width="1"/>
@@ -33,4 +33,26 @@
   <text x="560" y="106" fill="#ffbd4a" font-size="26" font-weight="700">242 &#176;F</text>
   <rect x="560" y="116" width="120" height="8" fill="#ffbd4a"/>
   <text x="540" y="158" fill="#b4c5cc" font-size="10" text-anchor="middle">HF-STD-001B &#167;5.6.14.2.6.2 &#183; &#167;5.6.2.5.7.3</text>
+
+  <rect x="10" y="176" width="340" height="156" rx="8" fill="#0d161c" stroke="#5b2830" stroke-width="1.5"/>
+  <rect x="370" y="176" width="340" height="156" rx="8" fill="#0d161c" stroke="#245c47" stroke-width="1.5"/>
+  <rect x="20" y="184" width="54" height="20" rx="5" fill="#3b151a" stroke="#ff5969" stroke-width="1"/>
+  <text x="47" y="198" fill="#ff5969" font-size="11" font-weight="700" text-anchor="middle">BAD</text>
+  <rect x="380" y="184" width="60" height="20" rx="5" fill="#113026" stroke="#49b88d" stroke-width="1"/>
+  <text x="410" y="198" fill="#49b88d" font-size="11" font-weight="700" text-anchor="middle">GOOD</text>
+  <text x="82" y="198" fill="#b4c5cc" font-size="11">Left-aligned unit jumps on 99 &#8596; 100</text>
+  <text x="448" y="198" fill="#b4c5cc" font-size="11">Right-anchored tabular digits</text>
+  <rect x="34" y="216" width="292" height="86" rx="6" fill="#0b141a" stroke="#334c58"/>
+  <text x="68" y="252" fill="#edf4f7" font-size="26" font-weight="700">99 &#176;F</text>
+  <text x="68" y="288" fill="#edf4f7" font-size="26" font-weight="700">100 &#176;F</text>
+  <line x1="126" y1="224" x2="126" y2="296" stroke="#ff808c" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <line x1="142" y1="224" x2="142" y2="296" stroke="#ff808c" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text x="180" y="321" fill="#9aadb5" font-size="9" text-anchor="middle">Unit bounces sideways whenever digit count changes</text>
+  <rect x="394" y="216" width="292" height="86" rx="6" fill="#0b141a" stroke="#334c58"/>
+  <text x="488" y="252" fill="#edf4f7" font-size="26" font-weight="700" text-anchor="end">99</text>
+  <text x="498" y="252" fill="#b4c5cc" font-size="14" font-weight="600">&#176;F</text>
+  <text x="488" y="288" fill="#edf4f7" font-size="26" font-weight="700" text-anchor="end">100</text>
+  <text x="498" y="288" fill="#b4c5cc" font-size="14" font-weight="600">&#176;F</text>
+  <line x1="498" y1="224" x2="498" y2="296" stroke="#4ec496" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text x="540" y="321" fill="#b4c5cc" font-size="9" text-anchor="middle">Unit stays locked at one column (tabular-nums)</text>
 </svg>

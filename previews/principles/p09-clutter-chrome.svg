@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" width="720" height="176" font-family="Segoe UI, Arial, sans-serif">
-  <rect width="720" height="176" rx="10" fill="#070e12"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 342" width="720" height="342" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="720" height="342" rx="10" fill="#070e12"/>
   <rect x="10" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#5b2830" stroke-width="1.5"/>
   <rect x="370" y="10" width="340" height="156" rx="8" fill="#0d161c" stroke="#245c47" stroke-width="1.5"/>
   <rect x="20" y="18" width="54" height="20" rx="5" fill="#3b151a" stroke="#ff5969" stroke-width="1"/>
@@ -35,4 +35,24 @@
   <text x="560" y="106" fill="#49b88d" font-size="24" font-weight="700">205 &#176;F</text>
   <rect x="560" y="114" width="108" height="9" fill="#49b88d"/>
   <text x="540" y="159" fill="#b4c5cc" font-size="9" text-anchor="middle">Full display height reserved for live telemetry</text>
+
+  <rect x="10" y="176" width="340" height="156" rx="8" fill="#0d161c" stroke="#5b2830" stroke-width="1.5"/>
+  <rect x="370" y="176" width="340" height="156" rx="8" fill="#0d161c" stroke="#245c47" stroke-width="1.5"/>
+  <rect x="20" y="184" width="54" height="20" rx="5" fill="#3b151a" stroke="#ff5969" stroke-width="1"/>
+  <text x="47" y="198" fill="#ff5969" font-size="11" font-weight="700" text-anchor="middle">BAD</text>
+  <rect x="380" y="184" width="60" height="20" rx="5" fill="#113026" stroke="#49b88d" stroke-width="1"/>
+  <text x="410" y="198" fill="#49b88d" font-size="11" font-weight="700" text-anchor="middle">GOOD</text>
+  <text x="82" y="198" fill="#b4c5cc" font-size="11">Needle slices across hero digits</text>
+  <text x="448" y="198" fill="#b4c5cc" font-size="11">Outer-annulus needle clears digits</text>
+  <rect x="34" y="216" width="292" height="88" rx="6" fill="#0b141a" stroke="#334c58"/>
+  <path d="M 110 286 A 70 70 0 0 1 250 286" fill="none" stroke="#4ec496" stroke-width="8"/>
+  <text x="180" y="282" fill="#edf4f7" font-size="28" font-weight="700" text-anchor="middle">205</text>
+  <line x1="180" y1="296" x2="180" y2="218" stroke="#ff7a29" stroke-width="4"/>
+  <circle cx="180" cy="296" r="4" fill="#182730" stroke="#03090d"/>
+  <text x="180" y="321" fill="#9aadb5" font-size="9" text-anchor="middle">Occludes middle digit &amp; slows quick glance</text>
+  <rect x="394" y="216" width="292" height="88" rx="6" fill="#0b141a" stroke="#334c58"/>
+  <path d="M 470 286 A 70 70 0 0 1 610 286" fill="none" stroke="#4ec496" stroke-width="8"/>
+  <text x="540" y="282" fill="#edf4f7" font-size="28" font-weight="700" text-anchor="middle">205</text>
+  <line x1="540" y1="234" x2="540" y2="214" stroke="#ff7a29" stroke-width="4.5"/>
+  <text x="540" y="321" fill="#b4c5cc" font-size="9" text-anchor="middle">Readout stays unobstructed inside the 140&#176; arc</text>
 </svg>
