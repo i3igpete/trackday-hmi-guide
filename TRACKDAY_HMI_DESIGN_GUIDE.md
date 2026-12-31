@@ -141,7 +141,7 @@ evidence, citations, signal caveats, and screenshot reviews follow below.
 
     ![Principle 20 — Bad vs Good alert priority and hysteresis deadband](previews/principles/p20-alert-priority-hysteresis.svg)
 
-*(Cross-attributions of **additional literature (2026-12-29 pass)** to Principles 1–17: **P1/P14** **Kim, Prinzel, Kaber et al. (2011)** [U-shaped clutter trend: both *too cluttered* and *too sparse* without threshold context degrade stability]; **P2** **ISO 15008:2017** [`≥20 arcmin` automotive character height benchmark]; **P7–P9** **Mejdal, McCauley, & Beringer (2001)** `DOT/FAA/AM-01/17`, **Yeh, Swider, Jo, & Donovan (2016)** `DOT/FAA/TC-16/56`, and **Tullis (1983/1984)** [*Overall Density*, *Local Density* within `5°`, *Grouping*, *Layout Complexity*]; **P11–P12** **ISO 15008:2017** [`5:1` night, `3:1` twilight/day, `2:1` direct-sun minimums].)*
+*(Cross-attributions of **additional literature (2026-12-29 / 2026-12-30 passes)** to Principles 1–17: **P1** **François et al. (2017)** [redundant digital + analog displays combine exact reading and trend benefits] & **Kappauf & Smith (1950)** [coarser divisions aid reading speed]; **P1/P14** **Kim, Prinzel, Kaber et al. (2011)** [U-shaped clutter trend: both *too cluttered* and *too sparse* without threshold context degrade stability]; **P2** **ISO 15008:2017** [`≥20 arcmin` automotive character height benchmark]; **P5/P14** **Warrick & Grether (1948)** [`MCREXD-694-17`: uniform pointer alignment speeds anomaly detection] & **Goettl, Wickens, & Kramer (1991)** [integral vs. separable display task match]; **P7–P9** **Mejdal, McCauley, & Beringer (2001)** `DOT/FAA/AM-01/17`, **Yeh, Swider, Jo, & Donovan (2016)** `DOT/FAA/TC-16/56`, and **Tullis (1983/1984)** [*Overall Density*, *Local Density* within `5°`, *Grouping*, *Layout Complexity*]; **P11–P12** **ISO 15008:2017** [`5:1` night, `3:1` twilight/day, `2:1` direct-sun minimums].)*
 
 *(Cross-attributions of **FAA HF-STD-001B §5.6** to Principles 1–12: **P1** `§5.6.3.3.7.2` bars over pie/radial for magnitude, `§5.6.3.3.1.12` 7-to-5 o'clock dial rule; **P2** `§5.6.2.5.6.5–6` ANSI visual-angle sizing, `§5.6.2.11.4.11` attached units; **P3** `§5.6.1.3.17`, `§5.6.2.8.2`, `§5.6.3.3.6.2`; **P4** `§5.6.1.1.6`, `§5.6.3.3.1.18–20`; **P5** `§5.6.3.3.6.3`, `§5.6.3.3.6.5` centered zero on deviation bars, `§5.6.3.3.1.9`; **P6** `§5.6.6.2.1.5`, `§5.6.3.3.1.3`; **P7** `§5.6.6.1.4` functional color only, `§5.6.6.2.4.3` reserved meanings, `§5.6.6.2.7.3` ≤4 colors/screen; **P8** `§5.6.1.4.1–2`, `§5.6.3.1.2`; **P9** `§5.6.1.1.1–3`, `§5.6.1.3.3`, `§5.6.2.1.1`; **P10** `§5.6.1.1.8`, `§5.6.3.2.2.18` frozen indicator, `§5.6.3.3.3.6` projected/estimated coding; **P11–12** `§5.6.2.2.1` Exhibit 5.6.2.2.1 `>7:1` bright / `3:1–5:1` dark contrast, `§5.6.6.2.5.2` avoided color pairs, `§5.6.6.2.6.3` `≥100 ΔE Yu'v'`, `§5.6.6.3.2–3` ≤3 brightness levels at `2:1` steps.)*
 
@@ -175,70 +175,35 @@ cap height on the 8.8″ panel.)*
 
 ## Evidence and how far it applies
 
-**Liu and Shen (2025)** compared horizontal bars, vertical bars, circles, and
-semicircles, plus progress-bar and pointer indicators, in a timed numerical
-reading task. Their 30 participants were postgraduate students aged 22–25;
-they read static graphics on a laptop after 2- or 4-second presentations.
-Semicircles and horizontal bars had the best overall performance; circles
-were slowest and least accurate. Under the 2-second condition, semicircles
-and horizontal bars were not significantly different. A progress bar reduced
-reading error relative to a pointer alone; adding a pointer to the progress bar
-did not improve accuracy further. Coarser tick spacing (10 rather than 5 or 2
-units) improved response time without a reported accuracy benefit.
+Each principle draws on a different kind of evidence — controlled lab/simulator studies, historical Air Force panel tests, metrology specs, or certification handbooks. Showing **how each recommendation was derived** keeps us from overclaiming beyond its test setup.
 
-This supports choosing a semicircle or horizontal bar over a circular dial for
-fast chart reading, but does not prove which will work best on a moving car's
-head unit. The experiment did not involve actual driving, dynamic telemetry,
-changing illumination, vehicle vibration, glance behavior, color coding, or a
-separate digital-value-plus-gauge condition. Its progress bar is not evidence
-that adding a second pointer or extra numeric label always helps. The article's
-abstract and result tables also contain inconsistencies with some of its
-discussion text; treat precise claims about accuracy and scale precision
-cautiously.
+### Empirical studies
 
-The **NHTSA Human Factors Design Guidance for Driver-Vehicle Interfaces**
-(DOT HS 812 360, 2016) recommends choosing a display form that fits the
-information and use, keeping glance demand low, treating color as supplementary
-to other cues, and using ≤4 color codes with conventional meanings. It is
-guidance, not a compliance standard.
+| Source | How derived | Core finding used | Transfer limit |
+| --- | --- | --- | --- |
+| **Liu & Shen (2025)** (`P1`, `P14`) | 30 postgrad students (22–25) reading static laptop graphics (`2 s` / `4 s` exposure) | Semicircles & horizontal bars beat circles; progress bar beat pointer alone; coarser ticks faster | No driving, motion, glare, vibration, color coding, or digit+bar condition; treat exact stats cautiously (abstract/table inconsistencies) |
+| **François et al. (2017)** (`P1`) | Simulated truck-driving study comparing digital, analog & redundant speedometers | Digital wins exact/threshold reads; analog wins dynamic change detection; **redundant (digital + analog)** combines both | Tested *speedometers* for truck driving — not fluid/oil gauges *(full-text `ms` stats not verified from abstract)* |
+| **Warrick & Grether (1948)** (`P5`, `P14`) | USAF AMC memo report (`MCREXD-694-17`) on engine instrument-panel check-reading | Uniform pointer alignment across dial arrays speeds detection of an out-of-range gauge | Legacy analog cockpit dials; expanded by White, Warrick, & Grether (1953) *(exact `%` figures unverified from summary)* |
+| **Kappauf & Smith (1950)** (`P1`, `P14`) | USAF AMC multi-part dial legibility series (`AF TR 5914`) | Coarser major divisions and adequate spacing per graduation reduce reading & interpolation errors | Static aircraft dial tests *(exact `0.06 in / 1.5 mm` per-unit threshold not verified from DTIC PDF)* |
+| **Goettl, Wickens, & Kramer (1991)** (`P5`) | 3 lab experiments: extrapolation (Exp 1), focused perception (Exp 2), multiple-cue judgment (Exp 3) | Integral displays win integrated tasks; separable displays win focused single-variable & selective-attention tasks | Abstract graphical cues, not literal automotive G-meters or fluid bars |
+| **Tsimhoni, Yoo, & Green (1999)** (`P19`) | UMTRI visual-occlusion simulator across straightaways vs. curves | Curvature sharply raises visual demand; glances compress when road demand rises | `500 ms` was the occlusion *road-glimpse shutter interval*, not a universal curve glance limit |
+| **Van der Burg et al. (2025)** (`P19`) | Fighter-simulator visual-tracking task with HMD | Head-aiming degraded attitude control & raised roll-reversal errors *regardless of clutter* | Military HMD flight task; supports minimizing off-road glance frequency |
+| **Kim, Prinzel, Kaber et al. (2011)** (`P1`, `P14`) | Flight-deck HUD clutter & pilot performance study | U-shaped clutter trend: both *over-cluttered* and *too-sparse* (missing threshold context) hurt stability | Aviation HUD symbology; applied as design logic for pairing digits with limit markers |
+| **Tullis (1983/1984)** (`P9`, `P16`) | Review + Ph.D. empirical model of alphanumeric screen formatting | Defines *Overall Density*, *Local Density* (`5°` circle), *Grouping*, and *Layout Complexity* | Desktop alphanumeric screens — useful as objective SVG/DOM clutter checks, not driving glance proof |
 
-**MIL-STD-1472H §§5.17.18.2 / 5.17.18.6** provide character/symbol visual-angle
-sizing criteria (not minimum gauge diameters or card counts). Other provisions
-have not been reviewed; this is not a compliance assessment.
+### Standards, metrology & synthesis frameworks
 
-**Wickens and Carswell (1995)** (*Human Factors*, 37(3), 473–494) formalize the
-**Proximity Compatibility Principle (PCP)** from aviation/process-control
-research—applied here as layout logic to be validated on-car.
-
-**SAE J1757-1 (AUG2021 PropDft, superseding MAY2015)** defines optical
-measurement methods and terminology for automotive displays (**methods, not
-mandatory pass/fail thresholds**; excludes polarized sunglasses).
-
-**FAA HF-STD-001B §5.6** (*Human Factors Design Standard — Computer-Human
-Interface*, document pp. 246–401) supplies concrete engineering rules used
-throughout Principles 1–17: `≤1 Hz` readable-digit updates vs. `2–5 Hz` gross
-indicators, axis/scale integrity, achromatic-first functional coding,
-`>7:1` bright-ambient luminance contrast, ANSI `16 / 20–22 arcmin` character
-sizing, non-blinking readable text, and exception-based normal states. It is a
-public-domain **aviation / ATC workstation standard** — not a driving study —
-so it does not account for moving-car gaze budgets, cabin sunlight glare, or
-road vibration, and it is applied here as **design guidance rather than
-aviation certification**.
-
-**ISO 15008:2017** is the automotive standard for dynamic visual presentation
-in motion. Verified baseline figures from publisher previews: contrast floors
-of **`5:1` (night)**, **`3:1` (twilight/day)**, and **`2:1` (direct sun)**,
-and **`≥20 arcmin`** character height. Notice these floors are looser than
-FAA's `>7:1` bright-ambient target and do not replace on-car glare checks per
-`SAE J1757-1`.
-
-**Foundational human-factors & cockpit/MFD synthesis papers (verified from
-abstracts/summaries, 2026-12-29):**
-- **Rasmussen (1983)** (SRK / *Signals, Signs, Symbols*) grounds **Principle 18** (pre-computing derived margins into instant *Signs*).
-- **Tsimhoni, Yoo, & Green (1999)** (UMTRI occlusion: curvature raises visual demand; `500 ms` was the road-glimpse shutter interval, not a universal curve glance limit), **Van der Burg et al. (2025)** (*head-aiming degraded attitude control regardless of clutter*), and **Stokes, Wickens, & Kite (1990)** ground **Principle 19** (single straightaway glance budget).
-- **Tullis (1983/1984)** provides objective *Overall Density*, *Local Density* (`5°` circle), *Grouping*, and *Layout Complexity* metrics applicable directly to SVG/DOM mockups.
-- **Kim, Prinzel, Kaber et al. (2011)** (expanding 2008–2009 symposium work) documents the **U-shaped clutter trend** (both *too cluttered* and *too sparse* hurt stability).
-- **Mejdal, McCauley, & Beringer (2001)** (`DOT/FAA/AM-01/17`) and **Yeh, Swider, Jo, & Donovan (2016)** (`DOT/FAA/TC-16/56`) synthesize military/civil cockpit MFD and display-control rules (aviation scope, applied as guidance).
+| Source | How derived | Core rule used | Transfer limit |
+| --- | --- | --- | --- |
+| **ISO 15008:2017** (`P2`, `P11–12`, `P16`) | Automotive ergonomics committee standard for in-vehicle dynamic displays | Contrast floors: `5:1` night, `3:1` twilight/day, `2:1` sun; `≥20 arcmin` text; stroke ratio `10–20%` (`1:10–1:5`) | Verified from publisher previews only; floors are looser than FAA `>7:1` — still requires on-car glare checks |
+| **SAE J1757-1 (2021)** (`P11–12`) | Automotive display optical metrology & reflection modeling standard | Glare collapses contrast (`17.6:1 → 5.6:1 @ 10 klx → 2.0:1 @ 45 klx`); `10:1` luminance balance; `20°+` off-axis cone | **Measurement methods**, not mandatory pass/fail limits; excludes polarized sunglasses |
+| **FAA HF-STD-001B §5.6** (`P1–17`, `P20`) | Public-domain aviation / ATC workstation CHI standard (pp. 246–401) | `≤1 Hz` readable digits vs. `2–5 Hz` gross graphics, axis/scale rules, achromatic-first coding, non-blinking text, exception-based normal states | Workstation/ATC scope — not a driving study; applied as guidance, not aviation certification |
+| **NHTSA DOT HS 812 360 (2016)** (`P1`, `P7`, `P17`) | Synthesis of driver-vehicle interface human-factors research | Fit form to task, low glance demand, `≤4` color codes with redundant non-color cues | Guidance, not a compliance standard |
+| **MIL-STD-1472H** (`P2`) | DoD human-engineering standard (`§§5.17.18.2 / .6`) | `2.9 mrad` (`10'`) min / `4.5 mrad` (`15.5'`) preferred actual visible cap height | Character sizing only — not a compliance assessment |
+| **Wickens & Carswell (1995)** (`P3–9`) | Aviation/process-control literature synthesis (*PCP*) | Proximity Compatibility Principle: group integrated tasks, keep status local, align emergent features | Cross-domain layout logic — validate on-car |
+| **Rasmussen (1983)** (`P18`) | Cognitive-engineering taxonomy (*SRK*: Signals, Signs, Symbols) | High workload favors rule-based *Signs* (pre-computed status) over knowledge-based math on raw *Symbols* | Conceptual framework, not an empirical driving test |
+| **Stokes, Wickens, & Kite (1990)** (`P19`) | SAE/NASA cockpit-to-car display review | Command vs. status cues and peripheral steering competition from off-axis screens | 1990 literature review; precedes modern high-DPI capacitive automotive panels |
+| **Mejdal, McCauley, & Beringer (2001)** / **Yeh et al. (2016)** (`P7–9`, `P20`) | FAA synthesis reports (`DOT/FAA/AM-01/17`, `DOT/FAA/TC-16/56`) | MFD data density, alerting/prioritization, and flight-deck display/control conventions | Aviation MFD scope; system-level menu/location rules kept outside this per-screen guide |
 
 ## Color semantics and trackday thresholds (`Warn` / `Critical`)
 
@@ -769,3 +734,7 @@ Third-party OEM photos and copyrighted manuals are **not** copied here.
 - A90 Supra parked-idle DME `0x12` scan (`2026-12-12`, `NBTevo_T24081I`, 578 requests): [kchan438/supralink `docs/diagnostics/README.md`](https://github.com/kchan438/supralink/blob/main/docs/diagnostics/README.md) (`idle-comparison.csv`).
 - High Performance Academy (`hpacademy.com`) technical articles on race engine coolant (`90–95°C` sweet spot, `85–105°C` track window) and oil temperature (`100–110°C` optimum, `>120–130°C` thinning/pressure loss).
 - ZF Group (`zf.com`) *LifeguardFluid 8 / 9* product datasheets & service information (`30–50°C` service fill-check window; accelerated fluid aging at sustained high temperatures). No single bulk max operating limit is published by ZF; exact `GA8HP51Z` Hot Mode / fault thresholds should be verified in ISTA.
+- François, M., Crave, P., Osiurak, F., Fort, A., & Navarro, J. (2017). “Digital, analogue, or redundant speedometers for truck driving: Impact on visual distraction, efficiency and usability.” *Applied Ergonomics*, 65. (Verified from PubMed abstract; full-text `ms` figures not cited.)
+- Warrick, M. J., & Grether, W. F. (1948). *The effect of pointer alignment on check reading of engine instrument panels*. USAF Air Materiel Command, Memorandum Report `MCREXD-694-17` (expanded in White, Warrick, & Grether, 1953, *Journal of Applied Psychology*).
+- Kappauf, W. E., & Smith, W. M. (1950). *Design of Instrument Dials for Maximum Legibility* (multi-part series). USAF Air Materiel Command, Technical Report `AF TR 5914`.
+- Goettl, B. P., Wickens, C. D., & Kramer, A. F. (1991). “Integrated displays and the perception of graphical data.” *Ergonomics*, 34(8), 1047–1063. (Verified from PubMed abstract.)
