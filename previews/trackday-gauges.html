@@ -82,11 +82,11 @@ svg text{font-variant-numeric:tabular-nums}
   <section class="stage" aria-label="Trackday all-in-one dashboard mockup"></section>
   <div class="caption"><strong id="page-name"></strong><span id="state-note"></span></div>
   <div class="legend" aria-label="Color legend">
-    <span class="swatch"><span class="dot" style="background:var(--accent)"></span>Blue — Cold / warmup (&lt;176°F) · G underdriving (≤0.9 g)</span>
+    <span class="swatch"><span class="dot" style="background:var(--accent)"></span>Blue — Cold / warmup (&lt;176°F)</span>
     <span class="swatch"><span class="dot" style="background:var(--green)"></span>Green — Operating range · G ≥1.0 g ref (non-alert)</span>
     <span class="swatch"><span class="dot" style="background:var(--amber)"></span>Amber — Warn</span>
     <span class="swatch"><span class="dot" style="background:var(--red)"></span>Red — Critical</span>
-    <span class="swatch"><span class="dot" style="background:#b4c5cc"></span>Muted — Stale / No data</span>
+    <span class="swatch"><span class="dot" style="background:#b4c5cc"></span>White/Gray — Low G (≤0.9 g) · Idle / Stale / No data</span>
   </div>
   <p class="note">Standalone Trackday all-in-one concept (SupraLink-only sibling pages trimmed so this design iterates independently). Thresholds blend B58 mapped-cooling, HP Academy, ZF 8HP51, and paddock guidance (cold &lt;176°F / 80°C; oil warn 257°F / crit 275°F; coolant warn 239°F / crit 248°F — intentionally above B58 221–230°F Eco/cruise targets to avoid false alarms, tighten to 221°F only on custom 85–90°C track maps; ZF 8HP51 trans warn 230°F / crit 248°F; oil pressure static crit &lt;35 PSI / warn &lt;45 PSI on 0–100 PSI, idle-gated &lt;2,000 RPM as muted gray <code>IDLE</code> — confirm <code>DME 4436</code> abs-vs-gauge and log hot baseline on-car before shipping). Production apps should gate high-coolant alerts on running/speed state to suppress pit-lane heat-soak alarms. Temperature scales use a truncated 100–300°F track origin (intentional automotive exception to zero-origin per FAA HF-STD-001B §5.6.3.3.1.5; no <code>//</code> slash overlaid on active bars). Major scale ticks are always shown (16 px CSS / ~11 px cap height). Segmented mode uses 40 slices across all 4 cards (5°F temps, 2.5 PSI oil pressure). G plot labels assume <code>BRK</code> up / <code>ACC</code> down — verify target vehicle sign convention on-car before shipping. All values, peaks, and traces are synthetic; not production UI or safety certification. Secondary text uses nominal 16–19 px SVG size for compact layout fit (see guide for MIL-STD-1472H / ANSI physical cap-height notes).</p>
 </main>
@@ -134,10 +134,10 @@ function statusBadgeFor(col,stale=false,missing=false){
 }
 function gColor(magnitude,stale=false){
   if(stale)return C.muted;
-  if(magnitude<=0.90)return C.blue;
+  if(magnitude<=0.90)return C.muted;
   if(magnitude>=1.00)return C.green;
   const amount=(magnitude-0.90)/0.10;
-  const a=[55,202,250],b=[78,196,150];
+  const a=[180,197,204],b=[78,196,150];
   return "#"+a.map((v,i)=>Math.round(v+(b[i]-v)*amount).toString(16).padStart(2,"0")).join("");
 }
 
@@ -684,8 +684,9 @@ function drawGPlot(cx,cy,radius,snap){
 
   const dot=coords[coords.length-1];
   const mag=Math.hypot(snap.g.lat,snap.g.lon);
-  const dotCol=gColor(mag,stale);
-  s+=`<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="9" fill="${dotCol}" stroke="${C.white}" stroke-width="2.2"/>`;
+  const dotCol=(!stale&&mag<=0.90)?C.white:gColor(mag,stale);
+  const dotStroke=(!stale&&mag<=0.90)?C.bg:C.white;
+  s+=`<circle cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="9" fill="${dotCol}" stroke="${dotStroke}" stroke-width="2.2"/>`;
   return s;
 }
 
@@ -708,33 +709,34 @@ function trackdayPage(snap){
   s+=t(462,420,"TOTAL",16,C.muted,600,"end")+t(462,448,gMiss?"--":fmtG(mag)+"g",23,(gMiss||gStale)?C.muted:C.text,700,"end");
 
   // Right: 2×2 critical vitals grid (x=500..1264, y=16..464, each 374 × 216)
+  // Order per fe186b1: Oil Pressure (priority #1) top-left + Oil Temp top-right; Coolant bottom-left + Trans bottom-right
   const c1=500,c2=890,r1=16,r2=248,cw=374,ch=216;
-
-  const otMiss=snap.missingKey==="oiltemp",otStale=snap.staleKey==="oiltemp";
-  const otCol=otMiss||otStale?C.muted:fluidColor(snap.oiltemp,OIL_CRIT_F,OIL_WARN_F);
-  s+=vitalCard(c1,r1,cw,ch,"OIL TEMP",snap.oiltemp,"°F",snap.oiltemp,100,300,
-    tempZones(OIL_CRIT_F,OIL_WARN_F),[{value:COLD_F,color:C.blue},{value:OIL_WARN_F,color:C.amber},{value:OIL_CRIT_F,color:C.red}],
-    "Warn 257° · Crit 275°F",otCol,{stale:otStale,missing:otMiss,majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
-
-  const ctCol=fluidColor(snap.coolant,COOLANT_CRIT_F,COOLANT_WARN_F);
-  s+=vitalCard(c2,r1,cw,ch,"COOLANT TEMP",snap.coolant,"°F",snap.coolant,100,300,
-    tempZones(COOLANT_CRIT_F,COOLANT_WARN_F),[{value:COLD_F,color:C.blue},{value:COOLANT_WARN_F,color:C.amber},{value:COOLANT_CRIT_F,color:C.red}],
-    "Warn 239° · Crit 248°F",ctCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
-
-  const ttCol=fluidColor(snap.transtemp,TRANS_CRIT_F,TRANS_WARN_F);
-  s+=vitalCard(c1,r2,cw,ch,"TRANS TEMP",snap.transtemp,"°F",snap.transtemp,100,300,
-    tempZones(TRANS_CRIT_F,TRANS_WARN_F),[{value:COLD_F,color:C.blue},{value:TRANS_WARN_F,color:C.amber},{value:TRANS_CRIT_F,color:C.red}],
-    "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
 
   const idleGated=snap.rpm<OILP_IDLE_GATE_RPM;
   const sCol=snap.oilp<OILP_STATIC_CRIT_PSI?C.red:snap.oilp<OILP_STATIC_WARN_PSI?C.amber:C.green;
   const opCap=idleGated?`Alerts paused <${OILP_IDLE_GATE_RPM.toLocaleString("en-US")} RPM`:`Warn <${OILP_STATIC_WARN_PSI} · Crit <${OILP_STATIC_CRIT_PSI} PSI`;
-  s+=vitalCard(c2,r2,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",snap.oilp,0,100,[
+  s+=vitalCard(c1,r1,cw,ch,"OIL PRESSURE",snap.oilp.toFixed(0),"PSI",snap.oilp,0,100,[
     {from:0,to:OILP_STATIC_CRIT_PSI,fg:C.red,bg:C.redDim},
     {from:OILP_STATIC_CRIT_PSI,to:OILP_STATIC_WARN_PSI,fg:C.amber,bg:C.amberDim},
     {from:OILP_STATIC_WARN_PSI,to:100,fg:C.green,bg:C.greenDim}
   ],[{value:OILP_STATIC_CRIT_PSI,color:C.red},{value:OILP_STATIC_WARN_PSI,color:C.amber}],
   opCap,idleGated?C.muted:sCol,{idle:idleGated,majorStep:20,minorStep:10,segStep:2.5,barLabels:[0,20,40,60,80,100]});
+
+  const otMiss=snap.missingKey==="oiltemp",otStale=snap.staleKey==="oiltemp";
+  const otCol=otMiss||otStale?C.muted:fluidColor(snap.oiltemp,OIL_CRIT_F,OIL_WARN_F);
+  s+=vitalCard(c2,r1,cw,ch,"OIL TEMP",snap.oiltemp,"°F",snap.oiltemp,100,300,
+    tempZones(OIL_CRIT_F,OIL_WARN_F),[{value:COLD_F,color:C.blue},{value:OIL_WARN_F,color:C.amber},{value:OIL_CRIT_F,color:C.red}],
+    "Warn 257° · Crit 275°F",otCol,{stale:otStale,missing:otMiss,majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
+
+  const ctCol=fluidColor(snap.coolant,COOLANT_CRIT_F,COOLANT_WARN_F);
+  s+=vitalCard(c1,r2,cw,ch,"COOLANT TEMP",snap.coolant,"°F",snap.coolant,100,300,
+    tempZones(COOLANT_CRIT_F,COOLANT_WARN_F),[{value:COLD_F,color:C.blue},{value:COOLANT_WARN_F,color:C.amber},{value:COOLANT_CRIT_F,color:C.red}],
+    "Warn 239° · Crit 248°F",ctCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
+
+  const ttCol=fluidColor(snap.transtemp,TRANS_CRIT_F,TRANS_WARN_F);
+  s+=vitalCard(c2,r2,cw,ch,"TRANS TEMP",snap.transtemp,"°F",snap.transtemp,100,300,
+    tempZones(TRANS_CRIT_F,TRANS_WARN_F),[{value:COLD_F,color:C.blue},{value:TRANS_WARN_F,color:C.amber},{value:TRANS_CRIT_F,color:C.red}],
+    "Warn 230° · Crit 248°F",ttCol,{majorStep:50,minorStep:25,segStep:5,barLabels:[100,150,200,250,300]});
   return s;
 }
 
@@ -748,9 +750,9 @@ function render(){
   const gDesc=glayout==="cross"?`${glNames[glayout]} · AXIS PEAKS`:`${glNames[glayout]} · ${tNames[tracer]} (${persistence.toUpperCase()})`;
   document.querySelector("#page-name").textContent=`Gauges: ${gNames[gstyle]} · Oil P: <35/<45 PSI (IDLE <2k) · G: ${gDesc}`;
   const notes={
-    warmup:"Warmup (<176°F blue) · G underdriving (blue)",
+    warmup:"Warmup (<176°F blue) · Low G neutral white/gray",
     idle:"Idle (700 RPM): Oil Pressure muted gray + IDLE badge (alert paused <2,000 RPM; live white digit)",
-    normal:"Operating (green) · G ≤0.9 g blue, ≥1.0 g green ref",
+    normal:"Operating (green) · G ≤0.9 g white/gray, ≥1.0 g green ref",
     caution:"Oil 264°F Warn · Trans 236°F Warn · Coolant 251°F Crit · Oil Press 32 PSI Crit",
     stale:"Stale: last good retained in muted tone with STALE badge",
     missing:"No data: -- with NO DATA badge (muted empty track)"
